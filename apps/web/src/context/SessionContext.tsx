@@ -8,7 +8,7 @@ import {
 
 import { TOKEN_KEY, SESSION_KEY } from '../api/client';
 
-interface SessionUser {
+export interface SessionUser {
   id: string;
   name: string;
   email: string;

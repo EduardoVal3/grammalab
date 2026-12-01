@@ -68,7 +68,7 @@ flowchart TD
     - Documentar en `apps/api/.env.example` la configuración tanto para Docker como para PostgreSQL 17 local.
   - **Criterios de aceptación (DoD):** `apps/api` arranca en host local contra PostgreSQL 17 (Docker o local), `prisma migrate dev` corre limpio y `GET /api/health` responde `200 OK` con `{ status: "ok", db: "connected" }`.
 
-- [ ] **Subfase 1.2 — Paquete Compartido `@grammalab/formal-engine`: Tipos, Parser, Validador y Clasificador**
+- [x] **Subfase 1.2 — Paquete Compartido `@grammalab/formal-engine`: Tipos, Parser, Validador y Clasificador**
   - **Responsable:** Angela Baires (`20241900129`)
   - **Depende de:** Ninguna *(puede iniciar en paralelo a 1.1; al fusionar se vincula a `npm workspaces`)*
   - **Alcance / Carpeta principal:** `packages/formal-engine/src/{types,parser,index.ts}` + tests Vitest.
@@ -245,3 +245,4 @@ flowchart TD
 | :--- | :--- | :--- | :---: | :--- |
 | 2026-11-24 | Eduardo Valenzuela / Setup | `0.0` | `[x]` | Se crearon los archivos base de contexto y orquestación para agentes (`AGENTS.md`, `contexto-general.md`, `plan.md`, `workflow.md`, `rules.md`, `.gitignore`) y se inicializó el repositorio Git/GitHub en `main`. Listo para iniciar Fase 1 en paralelo (`1.1`, `1.2`, `1.3`). |
 | 2026-11-24 | Eduardo Valenzuela | `1.1` | `[x]` | Monorepo `npm workspaces` (`packages/*`, `apps/*`) con scripts raíz, `docker-compose.yml` exclusivo de `postgres:17-alpine`, `apps/api` (NestJS 11 + TypeScript strict + `ValidationPipe` global + CORS por `CORS_ORIGIN` + `PrismaExceptionFilter`), `schema.prisma` completo con migración inicial `20261125033829_init` aplicada y `GET /api/health` verificado (`200 OK`, `db: "connected"`). **Notas de handoff:** `PrismaModule` es global (`PrismaService`), `package.json` de `@grammalab/api` ya configura `prisma.seed` apuntando a `prisma/seed.ts` para Subfase `1.4` (Angel), y los scripts raíz usan `--workspaces --if-present` para integrar automáticamente `packages/formal-engine` (`1.2`) y `apps/web` (`1.3`) al hacer merge. |
+| 2026-11-30 | Angela Baires | `1.2` | `[x]` | Creado `packages/formal-engine` (TS puro, CommonJS, Vitest; 54 tests). Exporta tipos `Grammar`, `Production`, `GrammarType`, `RegularLinearity`, `GrammarValidationResult`, `NonRegularProductionDetail` y funciones `isEpsilonToken`, `tokenizeRightHandSide`, `parseProductionsFromText`, `inferDefinitionFromText`, `formatProduction`, `validateAndClassifyGrammar`, con los mismos nombres y firmas que `formalEngineStub.ts` de la 2.4 para que Jenifer solo cambie el import. ε se representa como `right: []`. Ejecutar `npm install` tras hacer pull para enlazar el workspace y `npm run build --workspace=@grammalab/formal-engine` antes de usarlo en `api`/`web`. |

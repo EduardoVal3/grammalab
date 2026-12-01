@@ -45,3 +45,4 @@ export interface GrammarValidationResult {
   unproductiveSymbols: string[];
   nonRegularProductions: NonRegularProductionDetail[];
 }
+export * from './automata';

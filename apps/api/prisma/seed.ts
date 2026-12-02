@@ -1,6 +1,6 @@
 ﻿import { Prisma, PrismaClient, GrammarType } from '@prisma/client';
 import { L2_PARENTHESES_PDA } from '@grammalab/formal-engine';
-
+import { seedExercises } from './seed-exercises';
 const prisma = new PrismaClient();
 
 /** Convierte "S -> aSb | ε" en producciones { left, right[] } (ε = right: []). */
@@ -117,6 +117,7 @@ async function main() {
       },
     });
   }
+  await seedExercises(prisma);
   const total = await prisma.grammar.count({ where: { isTemplate: true } });
   console.log(`Seed OK: ${TEMPLATES.length} plantillas procesadas, ${total} en la base.`);
 }

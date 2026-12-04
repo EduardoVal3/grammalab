@@ -41,8 +41,9 @@ export class ExercisesController {
   }
 
   @Get(':id')
-  findOne(@Param('id', ParseUUIDPipe) id: string) {
-    return this.exercises.findOne(id);
+  @UseGuards(OptionalJwtAuthGuard)
+  findOne(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() user?: AuthUser) {
+    return this.exercises.findOne(id, user);
   }
 
   @Post('generate')

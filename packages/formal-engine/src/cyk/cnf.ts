@@ -150,7 +150,12 @@ export function toCNF(grammar: Grammar): CNFResult {
   productions = dedupe(binary);
   if (acceptsEmpty) productions.unshift({ left: start, right: [] });
 
-  const nonTerminals = [...new Set([start, ...productions.map((p) => p.left)])];
+  const nonTerminals = [
+    ...new Set([
+      start,
+      ...productions.flatMap((p) => [p.left, ...p.right.filter((s) => !T.has(s))]),
+    ]),
+  ];
   return {
     grammar: { nonTerminals, terminals: [...grammar.terminals], startSymbol: start, productions },
     acceptsEmpty,

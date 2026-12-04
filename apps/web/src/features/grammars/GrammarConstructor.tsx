@@ -69,6 +69,7 @@ interface GrammarConstructorProps {
   onSave: (payload: SaveGrammarInput, mode: 'create' | 'update') => void;
   onRequestAuth: () => void;
   onResetNew: () => void;
+  onSimulate: () => void;
   onNotify: (message: string, variant?: 'success' | 'error') => void;
 }
 
@@ -80,6 +81,7 @@ export default function GrammarConstructor({
   onSave,
   onRequestAuth,
   onResetNew,
+  onSimulate,
   onNotify,
 }: GrammarConstructorProps) {
   const [editorMode, setEditorMode] = useState<EditorMode>('form');
@@ -410,6 +412,15 @@ export default function GrammarConstructor({
             onChange={(e) => void handleImportFile(e)}
             className="hidden"
           />
+
+          <button
+            type="button"
+            disabled={!validation.isValid}
+            onClick={onSimulate}
+            className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            Probar en simulador →
+          </button>
 
           <button
             type="button"

@@ -5,6 +5,7 @@ import ApiStatus from './components/ApiStatus';
 import AuthModal from './features/auth/AuthModal';
 import AuthStatusControl from './features/auth/AuthStatusControl';
 import GrammarWorkspace from './features/grammars/GrammarWorkspace';
+import SimulatorWorkspace from './features/simulator/SimulatorWorkspace';
 
 const navigation = [
   { name: 'Inicio', path: '/' },
@@ -117,10 +118,6 @@ function Inicio() {
   );
 }
 
-function Simulador() {
-  return <h1 className="text-2xl font-bold">Simulador</h1>;
-}
-
 function Ejercicios() {
   return <h1 className="text-2xl font-bold">Ejercicios</h1>;
 }
@@ -211,7 +208,7 @@ function App() {
               />
             }
           />
-          <Route path="/simulador" element={<Simulador />} />
+          <Route path="/simulador" element={<SimulatorWorkspace />} />
           <Route path="/ejercicios" element={<Ejercicios />} />
           <Route
             path="*"

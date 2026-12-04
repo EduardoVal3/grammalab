@@ -5,6 +5,7 @@ import ApiStatus from './components/ApiStatus';
 import AuthModal from './features/auth/AuthModal';
 import AuthStatusControl from './features/auth/AuthStatusControl';
 import ComparisonWorkspace from './features/diagnostics/ComparisonWorkspace';
+import ExercisesWorkspace from './features/exercises/ExercisesWorkspace';
 import GrammarWorkspace from './features/grammars/GrammarWorkspace';
 import SimulatorWorkspace from './features/simulator/SimulatorWorkspace';
 
@@ -116,10 +117,6 @@ function Inicio() {
   );
 }
 
-function Ejercicios() {
-  return <h1 className="text-2xl font-bold">Ejercicios</h1>;
-}
-
 function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>(
@@ -207,7 +204,14 @@ function App() {
             }
           />
           <Route path="/simulador" element={<SimulatorWorkspace />} />
-          <Route path="/ejercicios" element={<Ejercicios />} />
+          <Route
+            path="/ejercicios"
+            element={
+              <ExercisesWorkspace
+                onRequestAuth={() => openAuthModal('login')}
+              />
+            }
+          />
           <Route
             path="*"
             element={

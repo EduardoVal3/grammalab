@@ -5,6 +5,37 @@ const API_URL =
 const TOKEN_KEY = 'grammalab.accessToken';
 const SESSION_KEY = 'grammalab.sessionKey';
 
+function readStorage(key: string): string | null {
+  try {
+    if (typeof globalThis.localStorage === 'undefined') return null;
+    return globalThis.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    if (typeof globalThis.localStorage === 'undefined') return;
+    globalThis.localStorage.setItem(key, value);
+  } catch {
+    // Storage no disponible (modo privado estricto o entorno de prueba).
+  }
+}
+
+export function getOrCreateSessionKey(): string {
+  let sessionKey = readStorage(SESSION_KEY);
+  if (!sessionKey) {
+    sessionKey =
+      typeof globalThis.crypto !== 'undefined' &&
+      typeof globalThis.crypto.randomUUID === 'function'
+        ? globalThis.crypto.randomUUID()
+        : `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    writeStorage(SESSION_KEY, sessionKey);
+  }
+  return sessionKey;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -25,7 +56,7 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { timeoutMs = 60000, ...requestOptions } = options;
 
-  const token = localStorage.getItem(TOKEN_KEY);
+  const token = readStorage(TOKEN_KEY);
 
   const headers = new Headers(requestOptions.headers);
 
@@ -35,6 +66,11 @@ export async function apiRequest<T>(
 
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
+  } else if (!headers.has('x-session-key')) {
+    const sessionKey = readStorage(SESSION_KEY);
+    if (sessionKey) {
+      headers.set('x-session-key', sessionKey);
+    }
   }
 
   const controller = new AbortController();

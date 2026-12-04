@@ -27,3 +27,10 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Impeccable runtime artifacts (keep PRODUCT.md, DESIGN.md, config.json, design.json, surfaces/)
+.impeccable/mocks/
+.impeccable/questions/
+.impeccable/review/
+.impeccable/reference/
+.impeccable/config.local.json

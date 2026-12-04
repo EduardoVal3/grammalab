@@ -1,142 +1,137 @@
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+).replace(/\/+$/, '');
 
-const API_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const TOKEN_STORAGE_KEY = 'grammalab_auth_token';
+const SESSION_KEY_STORAGE = 'grammalab_guest_session_key';
 
-const TOKEN_KEY = 'grammalab.accessToken';
-const SESSION_KEY = 'grammalab.sessionKey';
+export class ApiError extends Error {
+  readonly status: number;
+  readonly isNetworkError: boolean;
 
-function readStorage(key: string): string | null {
+  constructor(message: string, status: number, isNetworkError = false) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.isNetworkError = isNetworkError;
+  }
+}
+
+export function getStoredToken(): string | null {
   try {
-    if (typeof globalThis.localStorage === 'undefined') return null;
-    return globalThis.localStorage.getItem(key);
+    return localStorage.getItem(TOKEN_STORAGE_KEY);
   } catch {
     return null;
   }
 }
 
-function writeStorage(key: string, value: string): void {
+export function setStoredToken(token: string | null): void {
   try {
-    if (typeof globalThis.localStorage === 'undefined') return;
-    globalThis.localStorage.setItem(key, value);
+    if (token) {
+      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+    } else {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
   } catch {
-    // Storage no disponible (modo privado estricto o entorno de prueba).
+    // Entorno sin almacenamiento persistente disponible
   }
 }
 
 export function getOrCreateSessionKey(): string {
-  let sessionKey = readStorage(SESSION_KEY);
-  if (!sessionKey) {
-    sessionKey =
-      typeof globalThis.crypto !== 'undefined' &&
-      typeof globalThis.crypto.randomUUID === 'function'
-        ? globalThis.crypto.randomUUID()
+  try {
+    const existing = localStorage.getItem(SESSION_KEY_STORAGE);
+    if (existing && existing.trim().length > 0) return existing;
+    const generated =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? `guest-${crypto.randomUUID()}`
         : `guest-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    writeStorage(SESSION_KEY, sessionKey);
-  }
-  return sessionKey;
-}
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number
-  ) {
-    super(message);
-    this.name = 'ApiError';
+    localStorage.setItem(SESSION_KEY_STORAGE, generated);
+    return generated;
+  } catch {
+    return `guest-${Date.now()}`;
   }
 }
 
-type ApiOptions = RequestInit & {
+interface RequestOptions extends Omit<RequestInit, 'body'> {
+  body?: unknown;
   timeoutMs?: number;
-};
+  skipAuth?: boolean;
+}
+
+function extractReadableMessage(payload: unknown, status: number): string {
+  if (payload && typeof payload === 'object') {
+    const record = payload as { message?: string | string[] };
+    if (Array.isArray(record.message) && record.message.length > 0) {
+      return String(record.message[0]);
+    }
+    if (typeof record.message === 'string' && record.message.trim().length > 0) {
+      return record.message;
+    }
+  }
+  if (status === 401) return 'Tu sesión expiró o las credenciales no coinciden.';
+  if (status === 403) return 'No tienes permiso para realizar esta acción.';
+  if (status === 404) return 'No encontramos el recurso solicitado.';
+  if (status === 429) return 'Has realizado demasiadas solicitudes seguidas. Espera unos segundos e intenta de nuevo.';
+  if (status >= 500) return 'No pudimos completar la solicitud en este momento. Intenta nuevamente.';
+  return 'Ocurrió un problema al procesar tu solicitud.';
+}
 
 export async function apiRequest<T>(
   path: string,
-  options: ApiOptions = {}
+  options: RequestOptions = {},
 ): Promise<T> {
-  const { timeoutMs = 60000, ...requestOptions } = options;
+  const { body, timeoutMs = 20_000, skipAuth = false, headers: customHeaders, ...rest } = options;
 
-  const token = readStorage(TOKEN_KEY);
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
 
-  const headers = new Headers(requestOptions.headers);
-
-  if (requestOptions.body && !headers.has('Content-Type')) {
+  const headers = new Headers(customHeaders);
+  if (body !== undefined && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
+  const token = skipAuth ? null : getStoredToken();
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
-  } else if (!headers.has('x-session-key')) {
-    const sessionKey = readStorage(SESSION_KEY);
-    if (sessionKey) {
-      headers.set('x-session-key', sessionKey);
-    }
   }
+  headers.set('x-session-key', getOrCreateSessionKey());
 
-  const controller = new AbortController();
-
-  const timeout = setTimeout(() => {
-    controller.abort();
-  }, timeoutMs);
+  const url = path.startsWith('http')
+    ? path
+    : `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 
   try {
-    const response = await fetch(`${API_URL}${path}`, {
-      ...requestOptions,
+    const response = await fetch(url, {
+      ...rest,
       headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       signal: controller.signal,
     });
 
+    const contentType = response.headers.get('content-type') || '';
+    const isJson = contentType.includes('application/json');
+    const payload = isJson ? await response.json().catch(() => null) : null;
+
     if (!response.ok) {
-      let message = 'Ocurrió un error al comunicarse con el servidor.';
-
-      try {
-        const errorData = (await response.json()) as {
-          message?: string | string[];
-        };
-        if (Array.isArray(errorData.message) && errorData.message.length > 0) {
-          message = errorData.message.join('. ');
-        } else if (typeof errorData.message === 'string' && errorData.message) {
-          message = errorData.message;
-        }
-      } catch {
-        // La respuesta de error no contenía JSON.
-      }
-
-      throw new ApiError(message, response.status);
+      throw new ApiError(extractReadableMessage(payload, response.status), response.status);
     }
 
-    if (response.status === 204) {
-      return undefined as T;
-    }
-
-    return (await response.json()) as T;
+    return (payload ?? undefined) as T;
   } catch (error) {
-    if (error instanceof ApiError) {
-      throw error;
-    }
-
+    if (error instanceof ApiError) throw error;
     if (error instanceof DOMException && error.name === 'AbortError') {
-      throw new Error(
-        'El servidor tardó demasiado en responder. Puede estar iniciando; intenta nuevamente.'
+      throw new ApiError(
+        'La respuesta está tardando más de lo habitual. Intenta nuevamente en unos segundos.',
+        0,
+        true,
       );
     }
-
-    throw new Error(
-      'No se pudo conectar con el servidor. Verifica que la API esté activa.'
+    throw new ApiError(
+      'No pudimos establecer conexión en este momento. Verifica tu red e intenta otra vez.',
+      0,
+      true,
     );
   } finally {
-    clearTimeout(timeout);
+    window.clearTimeout(timer);
   }
 }
-
-export interface HealthResponse {
-  status: 'ok';
-  db: 'connected';
-  timestamp: string;
-}
-
-export function checkApiHealth(): Promise<HealthResponse> {
-  return apiRequest<HealthResponse>('/health');
-}
-
-export { TOKEN_KEY, SESSION_KEY };

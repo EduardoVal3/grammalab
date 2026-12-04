@@ -20,7 +20,29 @@ export class AuthService {
     return this.jwt.signAsync({ sub: user.id, email: user.email });
   }
 
-  async register(dto: RegisterDto) {
+  private async claimGuestSession(
+    userId: string,
+    bodySessionKey?: string,
+    headerSessionKey?: string,
+  ): Promise<number> {
+    const key = bodySessionKey?.trim() || headerSessionKey?.trim() || '';
+    if (!key || key.length > 120) return 0;
+
+    const [attempts] = await Promise.all([
+      this.prisma.exerciseAttempt.updateMany({
+        where: { sessionKey: key, userId: null },
+        data: { userId, sessionKey: null },
+      }),
+      this.prisma.aiInteraction.updateMany({
+        where: { sessionKey: key, userId: null },
+        data: { userId, sessionKey: null },
+      }),
+    ]);
+
+    return attempts.count;
+  }
+
+  async register(dto: RegisterDto, headerSessionKey?: string) {
     const email = dto.email.trim().toLowerCase();
     const exists = await this.prisma.user.findUnique({ where: { email } });
     if (exists) throw new ConflictException('El correo ya está registrado');
@@ -30,10 +52,15 @@ export class AuthService {
       data: { name: dto.name.trim(), email, passwordHash },
       select: PUBLIC_USER,
     });
-    return { user, accessToken: await this.sign(user) };
+    const migratedAttempts = await this.claimGuestSession(
+      user.id,
+      dto.sessionKey,
+      headerSessionKey,
+    );
+    return { user, accessToken: await this.sign(user), migratedAttempts };
   }
 
-  async login(dto: LoginDto) {
+  async login(dto: LoginDto, headerSessionKey?: string) {
     const email = dto.email.trim().toLowerCase();
     const found = await this.prisma.user.findUnique({ where: { email } });
     const ok = found && (await bcrypt.compare(dto.password, found.passwordHash));
@@ -45,7 +72,12 @@ export class AuthService {
       email: found.email,
       createdAt: found.createdAt,
     };
-    return { user, accessToken: await this.sign(user) };
+    const migratedAttempts = await this.claimGuestSession(
+      user.id,
+      dto.sessionKey,
+      headerSessionKey,
+    );
+    return { user, accessToken: await this.sign(user), migratedAttempts };
   }
 
   async me(userId: string) {

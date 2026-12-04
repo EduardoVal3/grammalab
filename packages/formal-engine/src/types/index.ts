@@ -46,3 +46,4 @@ export interface GrammarValidationResult {
   nonRegularProductions: NonRegularProductionDetail[];
 }
 export * from './automata';
+export * from './diagnostics';

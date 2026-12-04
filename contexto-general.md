@@ -84,6 +84,10 @@ Implementado como paquete compartido **`@grammalab/formal-engine`** (TypeScript 
 - **Diagnóstico determinista (ante cadena rechazada o error):**
   - Punto exacto de fallo: índice y símbolo donde el AFD no tiene transición, estado final no aceptador, subdesbordamiento de pila (cierre sin apertura) o pila no vacía al fin de entrada.
   - Contraejemplo concreto y sugerencia de corrección mínima válida con botón directo para probar la cadena corregida en el simulador.
+- **Contratos exportados por el motor (Subfase 2.3):**
+  - Diagnóstico: `diagnoseString`, `diagnoseSimulation`, `findMinimalCorrection`, `generateCounterexample` → devuelven `DiagnosticResult { engine, input, inputText, accepted, halt, failureIndex, failureSymbol, failureState, residualStack?, summary, details[], minimalCorrection, counterexample, simulation }`.
+  - Generación: `generateValidStrings`, `generateNearMissStrings`, `generateStringSet`, `generateExercise` (respeta los contratos de `seed-exercises.ts` para `MEMBERSHIP`, `CLASSIFICATION` y `CORRECTION` en los 3 niveles).
+  - Evaluación e invitados: `POST /api/exercises/:id/evaluate` y `GET /api/exercises/progress` aceptan usuario JWT o invitado vía `sessionKey` (en body/query o header `x-session-key`).
 
 ### 3.5 Módulo 5: Asistente Pedagógico con IA (Tutor en Ejercicios)
 - **Pistas progresivas (3 niveles — método socrático):**

@@ -97,7 +97,7 @@ Implementado como paquete compartido **`@grammalab/formal-engine`** (TypeScript 
 - **Explicación didáctica de errores (`EXPLAIN_ERROR`):** Traduce el `diagnosticJson` del motor formal a una explicación clara en español con ejemplos análogos.
 - **Chat contextual (`CHAT`):** Panel lateral acotado al ejercicio o gramática activa (historial compacto de los últimos turnos).
 - **Proveedores gratuitos (0 USD, sin tarjeta de crédito):**
-  1. **Principal:** **Google AI Studio — Gemini API (Nivel Gratuito)** usando `@google/genai` con modelos de la familia **Gemini Flash / Flash-Lite** (ej. `gemini-2.5-flash` o modelo Flash gratuito vigente; ~10–15 RPM, ~500–1,500 RPD).
+  1. **Principal:** **Google AI Studio — Gemini API (Nivel Gratuito)** usando `@google/genai` con cascada automática de modelos gratuitos de cuota independiente (`gemini-3.5-flash-lite` $\rightarrow$ `gemini-3.1-flash-lite` $\rightarrow$ `gemini-3.5-flash` $\rightarrow$ `gemma-4-26b-a4b-it`, configurable vía `GEMINI_MODELS`) ante HTTP `429`, `503` o timeout.
   2. **Respaldo automático (Fallback):** **Groq Cloud API (Plan Free)** con modelos abiertos de baja latencia (**Llama 3.3 70B Versatile** o **Llama 3.1 8B Instant**, ~30 RPM y 1,000 RPD) ante HTTP `429`, error 5xx o timeout.
   3. **Degradación elegante:** Si ambos proveedores fallan o agotan cuota, responde con una explicación estructurada generada a partir del diagnóstico determinista; la plataforma nunca se bloquea.
 - **Seguridad y control:** Todas las llamadas salen únicamente desde `apps/api/src/assistant`, protegidas con rate limiting (`@nestjs/throttler`), sin exponer API keys ni enviar datos personales a proveedores externos.

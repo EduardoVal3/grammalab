@@ -35,10 +35,13 @@ export interface FormalGrounding {
 export const MAX_CHAT_HISTORY_MESSAGES = 6;
 
 const BASE_PEDAGOGICAL_RULES = [
-  'Eres el Tutor Pedagógico de GrammaLab (UNAH — ISC 312 Teoría de la Computación).',
+  'Eres el Tutor Pedagógico de GrammaLab, un laboratorio interactivo de Teoría de la Computación, Lenguajes Formales y Autómatas.',
   'Responde siempre en español claro, preciso y conciso.',
-  'Regla invariante: el motor formal determinista (@grammalab/formal-engine) es la única fuente de verdad matemática.',
+  'Regla invariante: el verificador formal determinista de GrammaLab es la única fuente de verdad matemática.',
   'NUNCA contradigas el veredicto, tipo de Chomsky, traza o diagnóstico del motor formal.',
+  'Escribe todos los símbolos matemáticos directamente en Unicode limpio (Σ, ε, δ, →, ∈, ∉, ≥, ≤, q₀, q₁, q₂, L₁, L₂, ⊥) y NUNCA uses delimitadores LaTeX ($...$, $$...$$, \\(...\\)) ni comandos con barra invertida (\\Sigma, \\delta, \\varepsilon, \\rightarrow, \\{, \\}).',
+  'Estructura tus respuestas con subtítulos cortos en negrita (**1. ...**), listas con guion (- ...) y comillas invertidas solo para cadenas o producciones (`aab`, `S → aS`). No incluyas nombres de campos internos como accepted=true, halt= ni #0.',
+  'No menciones proveedores externos, nombres internos de paquetes, bases de datos, códigos de respaldo ni instituciones en tus respuestas.',
   'No solicites ni repitas datos personales del estudiante.',
 ].join('\n');
 
@@ -62,6 +65,26 @@ export function buildFormalContextBlock(
       `Ejercicio activo: modo=${grounding.exercise.mode}, dificultad=${grounding.exercise.difficulty}`,
       `Consigna: ${grounding.exercise.prompt}`,
     );
+    const payload = grounding.exercise.payloadJson;
+    if (Array.isArray(payload.candidates)) {
+      const cands = payload.candidates
+        .filter((c): c is string => typeof c === 'string')
+        .map((c) => (c === '' ? 'ε' : c));
+      if (cands.length > 0) {
+        lines.push(`Cadenas candidatas a evaluar: ${cands.join(', ')}`);
+      }
+    }
+    if (Array.isArray(payload.justifications)) {
+      const opts = payload.justifications
+        .filter(
+          (j): j is { id: string; text: string } =>
+            Boolean(j) && typeof j === 'object' && typeof (j as { text?: unknown }).text === 'string',
+        )
+        .map((j) => `- ${j.text}`);
+      if (opts.length > 0) {
+        lines.push(`Opciones de justificación:\n${opts.join('\n')}`);
+      }
+    }
   }
 
   if (grounding.grammar) {
@@ -191,17 +214,48 @@ export function buildHintPrompts(
 export function buildExplainPrompts(
   grounding: FormalGrounding,
 ): { systemPrompt: string; userPrompt: string } {
-  const contextBlock = buildFormalContextBlock(grounding, { hideDirectAnswer: false });
+  const hasFailure = Boolean(
+    (grounding.diagnostic && !grounding.diagnostic.accepted) ||
+      grounding.rawDiagnostic?.accepted === false,
+  );
+  const isUnansweredExercise = Boolean(
+    grounding.exercise &&
+      !hasFailure &&
+      !grounding.rawDiagnostic &&
+      grounding.exercise.mode !== 'CORRECTION',
+  );
+
+  const contextBlock = buildFormalContextBlock(grounding, {
+    hideDirectAnswer: isUnansweredExercise,
+  });
+
+  if (hasFailure) {
+    const systemPrompt = [
+      BASE_PEDAGOGICAL_RULES,
+      'MODO: EXPLICACIÓN PEDAGÓGICA DE DIAGNÓSTICO.',
+      'Traduce el diagnóstico y la traza determinista a una explicación didáctica clara en español.',
+      'Estructura tu respuesta en 3 puntos concretos: (1) Qué ocurrió paso a paso en el autómata o gramática, (2) Por qué ocurrió según la teoría de lenguajes formales, y (3) Cómo corregirlo con un ejemplo claro.',
+    ].join('\n');
+
+    return {
+      systemPrompt,
+      userPrompt: `Explica pedagógicamente este diagnóstico formal verificado:\n\n${contextBlock}`,
+    };
+  }
+
   const systemPrompt = [
     BASE_PEDAGOGICAL_RULES,
-    'MODO: EXPLICACIÓN PEDAGÓGICA DE DIAGNÓSTICO.',
-    'Traduce el diagnóstico y la traza determinista a una explicación didáctica en español claro.',
-    'Estructura tu respuesta en 3 puntos breves: (1) Qué ocurrió exactamente en el autómata/gramática, (2) Por qué sucedió según la teoría de lenguajes formales, y (3) Un ejemplo breve o paso sugerido para corregirlo.',
+    'MODO: EXPLICACIÓN COMPLETA DEL EJERCICIO ACTIVO.',
+    'Ayuda al estudiante a comprender a fondo el ejercicio en español claro y cercano.',
+    isUnansweredExercise
+      ? 'IMPORTANTE: El estudiante aún no ha enviado su respuesta; explica qué lenguaje describe la gramática y qué estrategia usar SIN revelar directamente la respuesta final ni el veredicto exacto del ejercicio.'
+      : 'No inventes reglas ni cadenas fuera del contexto verificado.',
+    'Estructura tu explicación en 3 puntos claros: (1) Qué lenguaje describe la gramática G = (V, Σ, P, S) en palabras cotidianas, (2) Cómo analizar paso a paso las producciones o las cadenas del ejercicio, y (3) Un ejemplo ilustrativo o consejo clave para resolverlo con seguridad.',
   ].join('\n');
 
   return {
     systemPrompt,
-    userPrompt: `Explica pedagógicamente este diagnóstico formal verificado:\n\n${contextBlock}`,
+    userPrompt: `Explica con claridad este ejercicio y su gramática formal:\n\n${contextBlock}`,
   };
 }
 
@@ -360,11 +414,19 @@ export function buildDeterministicHintFallback(
 
 export function buildDeterministicExplainFallback(grounding: FormalGrounding): string {
   const d = grounding.diagnostic;
+  const g = grounding.grammar;
+  const prodSummary = g
+    ? g.productions.map((p) => formatProduction(p)).join('  |  ')
+    : null;
+
   if (d) {
     const lines = [
-      `Diagnóstico determinista (${d.engine}): ${d.summary}`,
+      `Análisis formal (${d.engine}): ${d.summary}`,
       ...d.details.map((item) => `• ${item}`),
     ];
+    if (prodSummary) {
+      lines.push(`• Reglas de la gramática: ${prodSummary}`);
+    }
     if (d.minimalCorrection) {
       lines.push(
         `• Sugerencia de corrección válida: "${d.minimalCorrection.text || 'ε'}" (${d.minimalCorrection.explanation}).`,
@@ -381,15 +443,55 @@ export function buildDeterministicExplainFallback(grounding: FormalGrounding): s
       typeof grounding.rawDiagnostic.summary === 'string'
         ? grounding.rawDiagnostic.summary
         : 'Se detectó una discrepancia respecto a las reglas formales del lenguaje.';
-    return (
-      `Explicación determinista: ${summary} ` +
-      'Revisa la traza paso a paso en el simulador para verificar el estado, símbolo leído y contenido de la pila en el punto del fallo.'
-    );
+    const extraDetails = Array.isArray(grounding.rawDiagnostic.details)
+      ? grounding.rawDiagnostic.details
+          .filter((item): item is string => typeof item === 'string')
+          .map((item) => `• ${item}`)
+      : [];
+    return [
+      `Análisis formal: ${summary}`,
+      ...extraDetails,
+      prodSummary ? `• Reglas activas: ${prodSummary}` : '',
+      '• Puedes abrir la gramática en el Simulador para seguir la traza paso a paso.',
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+
+  if (g) {
+    const lines: string[] = [
+      `Cómo abordar este ejercicio${grounding.grammarTitle ? ` (${grounding.grammarTitle})` : ''}:`,
+      `• Alfabeto de entrada Σ = {${g.terminals.join(', ')}}, símbolo inicial ${g.startSymbol} y producciones: ${prodSummary}.`,
+    ];
+
+    if (grounding.exercise?.mode === 'CLASSIFICATION') {
+      lines.push(
+        '• Observa el lado derecho de cada producción: una gramática regular (Tipo 3) solo admite a lo sumo un no terminal ubicado siempre en el mismo extremo (todas lineales derechas o todas lineales izquierdas).',
+        '• Si alguna producción encierra un no terminal entre dos terminales, coloca dos o más no terminales en el lado derecho, o mezcla ambos lados, el lenguaje requiere memoria de pila (Tipo 2 · Libre de contexto).',
+      );
+    } else if (grounding.validation?.chomskyType === 'REGULAR') {
+      lines.push(
+        '• Es un lenguaje regular: puedes recorrer cada símbolo con estados finitos desde el símbolo inicial verificando qué transición cumple la condición final del lenguaje.',
+      );
+    } else {
+      lines.push(
+        '• Es un lenguaje libre de contexto: sigue las derivaciones desde el símbolo inicial o imagina una pila donde cada símbolo de apertura o prefijo espera su cierre correspondiente en orden inverso.',
+      );
+    }
+
+    const candidates = grounding.exercise?.payloadJson?.candidates;
+    if (Array.isArray(candidates) && candidates.length > 0) {
+      lines.push(
+        `• Evalúa una a una las candidatas (${candidates.map((c) => (c === '' ? 'ε' : String(c))).join(', ')}) y comprueba si todas sus partes derivan desde ${g.startSymbol}.`,
+      );
+    }
+
+    return lines.join('\n');
   }
 
   return (
-    'Explicación determinista: No se recibieron datos de diagnóstico detallados. ' +
-    'Envía una gramática y una cadena para analizar la traza paso a paso con el motor formal.'
+    'Análisis formal: No se recibieron datos de gramática suficientes. ' +
+    'Selecciona un ejercicio o prueba una cadena en el Simulador para seguir la traza paso a paso.'
   );
 }
 
@@ -399,7 +501,7 @@ export function buildDeterministicChatFallback(
 ): string {
   const q = userMessage.toLowerCase();
   const lines: string[] = [
-    'Modo respaldo determinista activo (sin conexión temporal a proveedores IA externos).',
+    'Guía basada en el análisis formal del ejercicio activo:',
   ];
 
   if (grounding.validation?.chomskyType) {

@@ -21,9 +21,14 @@ export interface ProviderGenerationResult {
   latencyMs: number;
 }
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash',
+  'gemma-4-26b-a4b-it',
+];
 const DEFAULT_GROQ_MODEL = 'llama-3.3-70b-versatile';
-const DEFAULT_TIMEOUT_MS = 12_000;
+const DEFAULT_TIMEOUT_MS = 15_000;
 const GROQ_CHAT_COMPLETIONS_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 interface GroqChatCompletionResponse {
@@ -45,26 +50,30 @@ export class AiProvidersService {
     const timeoutMs = this.resolveTimeoutMs();
 
     const geminiKey = this.config.get<string>('GEMINI_API_KEY')?.trim();
-    const geminiModel =
-      this.config.get<string>('GEMINI_MODEL')?.trim() || DEFAULT_GEMINI_MODEL;
+    const geminiModels = this.resolveGeminiModels();
 
     if (geminiKey) {
-      try {
-        const text = await this.callGemini(geminiKey, geminiModel, request, timeoutMs);
-        if (text) {
-          return {
-            text,
-            provider: AiProvider.GEMINI,
-            model: geminiModel,
-            fallbackUsed: false,
-            latencyMs: Date.now() - startedAt,
-          };
+      for (let i = 0; i < geminiModels.length; i += 1) {
+        const geminiModel = geminiModels[i];
+        try {
+          const text = await this.callGemini(geminiKey, geminiModel, request, timeoutMs);
+          if (text) {
+            return {
+              text,
+              provider: AiProvider.GEMINI,
+              model: geminiModel,
+              fallbackUsed: i > 0,
+              latencyMs: Date.now() - startedAt,
+            };
+          }
+          this.logger.warn(
+            `GEMINI (${geminiModel}) devolvió respuesta vacía; probando siguiente respaldo.`,
+          );
+        } catch (err) {
+          this.logger.warn(
+            `GEMINI (${geminiModel}) falló (${this.summarizeError(err)}); probando siguiente respaldo.`,
+          );
         }
-        this.logger.warn('GEMINI devolvió respuesta vacía; conmutando a GROQ.');
-      } catch (err) {
-        this.logger.warn(
-          `GEMINI falló (${this.summarizeError(err)}); conmutando automáticamente a GROQ.`,
-        );
       }
     }
 
@@ -130,6 +139,12 @@ export class AiProvidersService {
       }, timeoutMs);
     });
 
+    const needsReasoningHeadroom =
+      model.startsWith('gemma-') || (model.includes('flash') && !model.includes('lite'));
+    const maxOutputTokens = needsReasoningHeadroom
+      ? Math.max(request.maxOutputTokens ?? 600, 1024)
+      : (request.maxOutputTokens ?? 450);
+
     try {
       const response = await Promise.race([
         client.models.generateContent({
@@ -138,7 +153,7 @@ export class AiProvidersService {
           config: {
             systemInstruction: request.systemPrompt,
             temperature: request.temperature ?? 0.3,
-            maxOutputTokens: request.maxOutputTokens ?? 450,
+            maxOutputTokens,
             abortSignal: controller.signal,
           },
         }),
@@ -204,6 +219,25 @@ export class AiProvidersService {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+
+  private resolveGeminiModels(): string[] {
+    const rawList =
+      this.config.get<string>('GEMINI_MODELS')?.trim() ||
+      this.config.get<string>('GEMINI_MODEL')?.trim() ||
+      '';
+
+    if (!rawList) return [...DEFAULT_GEMINI_MODELS];
+
+    const parsed = Array.from(
+      new Set(
+        rawList
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean),
+      ),
+    );
+    return parsed.length > 0 ? parsed : [...DEFAULT_GEMINI_MODELS];
   }
 
   private resolveTimeoutMs(): number {

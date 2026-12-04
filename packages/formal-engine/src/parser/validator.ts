@@ -69,9 +69,11 @@ function classify(g: Grammar, V: Set<string>): {
   if (right.every(Boolean)) return { linearity: 'RIGHT_LINEAR', nonRegular: [] };
   if (left.every(Boolean)) return { linearity: 'LEFT_LINEAR', nonRegular: [] };
 
+  const hasStrictlyRight = right.some((isRight, i) => isRight && !left[i]);
   const nonRegular: NonRegularProductionDetail[] = [];
   g.productions.forEach((p, index) => {
     if (right[index]) return;
+    if (left[index] && !hasStrictlyRight) return;
     const reason = left[index]
       ? 'Es lineal izquierda, pero otras reglas son lineales derechas; mezclar ambas formas no garantiza un lenguaje regular.'
       : 'Tiene un no terminal que no está en el extremo del lado derecho (o tiene más de uno), lo que exige memoria tipo pila.';

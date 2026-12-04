@@ -19,12 +19,14 @@
     "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.7.0",
     "@grammalab/formal-engine": "0.1.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^12.1.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/throttler": "^6.8.0",
     "@prisma/client": "^6.19.3",
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
@@ -66,7 +68,7 @@
       ]
     },
     "transformIgnorePatterns": [
-      "node_modules/(?!(@nestjs/jwt)/)"
+      "node_modules/(?!(@nestjs/(?:jwt|config|throttler)|@google/genai)/)"
     ],
     "testEnvironment": "node"
   }

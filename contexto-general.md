@@ -101,6 +101,7 @@ Implementado como paquete compartido **`@grammalab/formal-engine`** (TypeScript 
   2. **Respaldo automático (Fallback):** **Groq Cloud API (Plan Free)** con modelos abiertos de baja latencia (**Llama 3.3 70B Versatile** o **Llama 3.1 8B Instant**, ~30 RPM y 1,000 RPD) ante HTTP `429`, error 5xx o timeout.
   3. **Degradación elegante:** Si ambos proveedores fallan o agotan cuota, responde con una explicación estructurada generada a partir del diagnóstico determinista; la plataforma nunca se bloquea.
 - **Seguridad y control:** Todas las llamadas salen únicamente desde `apps/api/src/assistant`, protegidas con rate limiting (`@nestjs/throttler`), sin exponer API keys ni enviar datos personales a proveedores externos.
+- **Contrato de respuesta del Asistente (Subfase 3.2):** `POST /api/assistant/{hint,explain,chat}` retornan `{ interactionId, interactionType, message, provider, model, fallbackUsed, latencyMs, formalContext? }` con HTTP `200 OK` (incluso en modo `FALLBACK_DETERMINISTIC`), aceptan usuario JWT o invitado vía `sessionKey` (body o header `x-session-key`) y registran auditoría sin PII en `ai_interactions`.
 
 ---
 

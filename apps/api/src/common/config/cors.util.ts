@@ -7,8 +7,8 @@ const DEFAULT_DEV_ORIGIN = 'http://localhost:5173';
 export function parseCorsOrigins(rawOrigin?: string, nodeEnv?: string): string[] {
   const origins = (rawOrigin ?? '')
     .split(',')
-    .map((origin) => origin.trim())
-    .filter((origin) => origin.length > 0 && origin !== '*');
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter((origin) => origin.length > 0 && !origin.includes('*'));
 
   if (origins.length > 0) {
     return origins;

@@ -277,6 +277,14 @@ export class AssistantService {
       if (!exercise) {
         throw new NotFoundException('El ejercicio solicitado no existe.');
       }
+      if (
+        exercise.grammar &&
+        !exercise.grammar.isTemplate &&
+        !exercise.grammar.isPublic &&
+        exercise.grammar.ownerId !== user?.sub
+      ) {
+        throw new ForbiddenException('No tienes permiso para acceder a este ejercicio privado.');
+      }
       grounding.exercise = {
         id: exercise.id,
         mode: exercise.mode,

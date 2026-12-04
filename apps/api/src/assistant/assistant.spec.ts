@@ -451,4 +451,73 @@ describe('AssistantController & AssistantService (Subfase 3.2)', () => {
       await throttledApp.close();
     }
   });
+
+  it('conmuta ante GEMINI 503 a GROQ, degrada chat ante timeout de GROQ sin exponer API keys y protege gramáticas privadas (Subfase 4.2)', async () => {
+    // 1. Gemini 503 (5xx) -> conmuta automáticamente a Groq
+    mockGenerateContent.mockRejectedValueOnce(
+      Object.assign(new Error('Service Unavailable'), { status: 503 }),
+    );
+    (global.fetch as jest.Mock).mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [{ message: { content: 'Respuesta pedagógica desde Groq tras 503 de Gemini.' } }],
+      }),
+    });
+
+    const groqRes = await request(app.getHttpServer())
+      .post('/api/assistant/hint')
+      .send({ exerciseId: EX_L2_CORR, input: '(()', level: 1 })
+      .expect(200);
+    expect(groqRes.body.provider).toBe(AiProvider.GROQ);
+    expect(groqRes.body.fallbackUsed).toBe(true);
+    expect(JSON.stringify(groqRes.body)).not.toContain('test-gemini-key');
+    expect(JSON.stringify(groqRes.body)).not.toContain('test-groq-key');
+
+    // 2. Gemini 429 + Groq timeout -> chat degrada a FALLBACK_DETERMINISTIC con HTTP 200
+    envValues.AI_PROVIDER_TIMEOUT_MS = '60';
+    mockGenerateContent.mockRejectedValueOnce(
+      Object.assign(new Error('Too Many Requests'), { status: 429 }),
+    );
+    (global.fetch as jest.Mock).mockImplementationOnce(() => new Promise(() => undefined));
+
+    const fallbackChat = await request(app.getHttpServer())
+      .post('/api/assistant/chat')
+      .send({
+        grammarId: G_L2_ID,
+        input: '(()',
+        message: '¿Por qué falla esta cadena en el PDA?',
+      })
+      .expect(200);
+    expect(fallbackChat.body.provider).toBe(AiProvider.FALLBACK_DETERMINISTIC);
+    expect(fallbackChat.body.fallbackUsed).toBe(true);
+    expect(fallbackChat.body.model).toBeNull();
+    expect(JSON.stringify(fallbackChat.body)).not.toContain('test-gemini-key');
+    expect(JSON.stringify(fallbackChat.body)).not.toContain('test-groq-key');
+
+    // 3. Bloqueo 403 sobre gramática o ejercicio privado ajeno
+    const PRIVATE_GRAMMAR = {
+      ...L2_GRAMMAR,
+      id: 'a0000000-0000-4000-8000-000000000099',
+      isTemplate: false,
+      isPublic: false,
+      ownerId: 'c0000000-0000-4000-8000-000000000099',
+    };
+    prismaMock.grammar.findUnique.mockResolvedValueOnce(PRIVATE_GRAMMAR);
+    await request(app.getHttpServer())
+      .post('/api/assistant/chat')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ grammarId: PRIVATE_GRAMMAR.id, message: 'Explícame esta gramática' })
+      .expect(403);
+
+    prismaMock.exercise.findUnique.mockResolvedValueOnce({
+      ...L2_EXERCISE,
+      grammar: PRIVATE_GRAMMAR,
+    });
+    await request(app.getHttpServer())
+      .post('/api/assistant/hint')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ exerciseId: EX_L2_CORR, level: 1 })
+      .expect(403);
+  });
 });

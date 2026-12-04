@@ -100,15 +100,35 @@ export class ExercisesService {
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, user?: AuthUser) {
     const exercise = await this.prisma.exercise.findUnique({
       where: { id },
-      select: PUBLIC_EXERCISE_SELECT,
+      select: {
+        ...PUBLIC_EXERCISE_SELECT,
+        grammar: {
+          select: {
+            ...PUBLIC_EXERCISE_SELECT.grammar.select,
+            isPublic: true,
+            ownerId: true,
+          },
+        },
+      },
     });
     if (!exercise) {
       throw new NotFoundException('El ejercicio solicitado no existe.');
     }
-    return exercise;
+    if (
+      !exercise.grammar.isTemplate &&
+      !exercise.grammar.isPublic &&
+      exercise.grammar.ownerId !== user?.sub
+    ) {
+      throw new ForbiddenException('No tienes permiso para acceder a este ejercicio privado.');
+    }
+    const { isPublic: _isPublic, ownerId: _ownerId, ...publicGrammar } = exercise.grammar;
+    return {
+      ...exercise,
+      grammar: publicGrammar,
+    };
   }
 
   async generate(dto: GenerateExerciseDto, user?: AuthUser) {
@@ -159,6 +179,13 @@ export class ExercisesService {
     });
     if (!exercise) {
       throw new NotFoundException('El ejercicio solicitado no existe.');
+    }
+    if (
+      !exercise.grammar.isTemplate &&
+      !exercise.grammar.isPublic &&
+      exercise.grammar.ownerId !== user?.sub
+    ) {
+      throw new ForbiddenException('No tienes permiso para acceder a este ejercicio privado.');
     }
 
     const { grammar, pda } = extractFormalGrammar(exercise.grammar.definitionJson);

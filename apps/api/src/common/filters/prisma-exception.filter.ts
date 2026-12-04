@@ -3,14 +3,25 @@ import { BaseExceptionFilter } from '@nestjs/core';
 import { Prisma } from '@prisma/client';
 import type { Response } from 'express';
 
+type PrismaError = Prisma.PrismaClientKnownRequestError | Prisma.PrismaClientValidationError;
+
 /**
  * Traduce códigos frecuentes de Prisma a respuestas HTTP estándar de NestJS
  * sin filtrar detalles internos de la base de datos.
  */
-@Catch(Prisma.PrismaClientKnownRequestError)
+@Catch(Prisma.PrismaClientKnownRequestError, Prisma.PrismaClientValidationError)
 export class PrismaExceptionFilter extends BaseExceptionFilter {
-  catch(exception: Prisma.PrismaClientKnownRequestError, host: ArgumentsHost): void {
+  catch(exception: PrismaError, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
+
+    if (exception instanceof Prisma.PrismaClientValidationError) {
+      response.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Los datos enviados no cumplen el formato esperado.',
+        error: 'Bad Request',
+      });
+      return;
+    }
 
     if (exception.code === 'P2002') {
       response.status(HttpStatus.CONFLICT).json({
@@ -30,6 +41,28 @@ export class PrismaExceptionFilter extends BaseExceptionFilter {
       return;
     }
 
-    super.catch(exception, host);
+    if (exception.code === 'P2003') {
+      response.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Referencia a un recurso relacionado inexistente.',
+        error: 'Bad Request',
+      });
+      return;
+    }
+
+    if (exception.code === 'P2023') {
+      response.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Identificador o formato de datos inválido.',
+        error: 'Bad Request',
+      });
+      return;
+    }
+
+    response.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
+      statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
+      message: 'Error interno al procesar la solicitud.',
+      error: 'Internal Server Error',
+    });
   }
 }

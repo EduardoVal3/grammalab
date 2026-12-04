@@ -6,7 +6,7 @@ import {
   useState,
   type ChangeEvent,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   inferDefinitionFromText,
   parseProductionsFromText,
@@ -47,6 +47,15 @@ import {
 } from './grammarService';
 
 type EditorTab = 'text' | 'guided';
+
+interface ConstructorLocationState {
+  grammarId?: string;
+  draft?: {
+    title: string;
+    description?: string;
+    grammar: Grammar;
+  };
+}
 
 interface GuidedProductionRow {
   id: string;
@@ -102,9 +111,24 @@ function buildGrammarFromGuided(
 }
 
 export default function ConstructorPage() {
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const openAuthModal = useAuthModal();
   const { user, isAuthenticated } = useSession();
+
+  const incomingState = (location.state ?? null) as ConstructorLocationState | null;
+  const incomingDraft = incomingState?.draft ?? null;
+  const requestedGrammarId =
+    incomingDraft ? null : incomingState?.grammarId || searchParams.get('grammarId') || null;
+  const initialRecord = incomingDraft
+    ? null
+    : OFFICIAL_GRAMMAR_RECORDS.find((g) => g.id === requestedGrammarId) ??
+      OFFICIAL_GRAMMAR_RECORDS[0];
+  const initialGrammar: Grammar =
+    incomingDraft?.grammar ??
+    initialRecord?.definitionJson ??
+    OFFICIAL_GRAMMAR_RECORDS[0].definitionJson;
 
   const [grammars, setGrammars] = useState<GrammarRecord[]>(OFFICIAL_GRAMMAR_RECORDS);
   const [loadingList, setLoadingList] = useState(true);
@@ -114,32 +138,29 @@ export default function ConstructorPage() {
   const [originFilter, setOriginFilter] = useState<OriginFilter>('ALL');
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('ALL');
 
-  const [selectedRecord, setSelectedRecord] = useState<GrammarRecord | null>(
-    OFFICIAL_GRAMMAR_RECORDS[0],
-  );
+  const [selectedRecord, setSelectedRecord] = useState<GrammarRecord | null>(initialRecord);
   const [editorTab, setEditorTab] = useState<EditorTab>('text');
 
   // Editable draft fields
-  const [title, setTitle] = useState(OFFICIAL_GRAMMAR_RECORDS[0].title);
+  const [title, setTitle] = useState(
+    incomingDraft?.title ?? initialRecord?.title ?? OFFICIAL_GRAMMAR_RECORDS[0].title,
+  );
   const [description, setDescription] = useState(
-    OFFICIAL_GRAMMAR_RECORDS[0].description ?? '',
+    incomingDraft?.description ?? initialRecord?.description ?? '',
   );
-  const [isPublic, setIsPublic] = useState(false);
+  const [isPublic, setIsPublic] = useState(initialRecord?.isPublic ?? false);
 
-  const [textRules, setTextRules] = useState(() =>
-    grammarToText(OFFICIAL_GRAMMAR_RECORDS[0].definitionJson),
-  );
+  const [textRules, setTextRules] = useState(() => grammarToText(initialGrammar));
   const [nonTerminalsRaw, setNonTerminalsRaw] = useState(
-    OFFICIAL_GRAMMAR_RECORDS[0].definitionJson.nonTerminals.join(', '),
+    initialGrammar.nonTerminals.join(', '),
   );
-  const [terminalsRaw, setTerminalsRaw] = useState(
-    OFFICIAL_GRAMMAR_RECORDS[0].definitionJson.terminals.join(', '),
-  );
-  const [startSymbol, setStartSymbol] = useState(
-    OFFICIAL_GRAMMAR_RECORDS[0].definitionJson.startSymbol,
-  );
+  const [terminalsRaw, setTerminalsRaw] = useState(initialGrammar.terminals.join(', '));
+  const [startSymbol, setStartSymbol] = useState(initialGrammar.startSymbol);
   const [guidedRows, setGuidedRows] = useState<GuidedProductionRow[]>(() =>
-    productionsToGuidedRows(OFFICIAL_GRAMMAR_RECORDS[0].definitionJson.productions),
+    productionsToGuidedRows(initialGrammar.productions),
+  );
+  const hydratedRequestedIdRef = useRef<string | null>(
+    requestedGrammarId && initialRecord?.id === requestedGrammarId ? requestedGrammarId : null,
   );
 
   const [saving, setSaving] = useState(false);
@@ -189,6 +210,16 @@ export default function ConstructorPage() {
   useEffect(() => {
     loadLibrary();
   }, [loadLibrary, user?.id]);
+
+  // If navigated from /simulador with a saved/public grammarId not in the 6 official templates, select it once loaded
+  useEffect(() => {
+    if (!requestedGrammarId || hydratedRequestedIdRef.current === requestedGrammarId) return;
+    const match = grammars.find((g) => g.id === requestedGrammarId);
+    if (match) {
+      hydratedRequestedIdRef.current = requestedGrammarId;
+      loadRecordIntoEditor(match);
+    }
+  }, [grammars, requestedGrammarId, loadRecordIntoEditor]);
 
   const isReadOnlyTemplate = Boolean(selectedRecord?.isTemplate);
   const isOwnSaved = Boolean(
@@ -275,7 +306,8 @@ export default function ConstructorPage() {
     if (!selectedRecord) return;
     const baseTitle = selectedRecord.title.replace(/\s*\(copia\)$/i, '');
     setSelectedRecord(null);
-    setTitle(`${baseTitle} (copia)`);
+    setTitle(`${baseTitle} (Copia)`);
+    setDescription('');
     setIsPublic(false);
     setConfirmDelete(false);
     setFeedback({
@@ -449,6 +481,7 @@ export default function ConstructorPage() {
           grammarId: selectedRecord?.id,
           grammar: activeGrammar,
           title,
+          description,
           engine,
         },
       },
@@ -844,6 +877,8 @@ export default function ConstructorPage() {
                   {guidedRows.map((row, idx) => (
                     <div key={row.id} className="flex items-center gap-2">
                       <input
+                        id={`guided-left-${row.id}`}
+                        name={`guided-left-${idx + 1}`}
                         type="text"
                         aria-label={`No terminal de la producción ${idx + 1}`}
                         value={row.left}
@@ -861,6 +896,8 @@ export default function ConstructorPage() {
                         →
                       </span>
                       <input
+                        id={`guided-right-${row.id}`}
+                        name={`guided-right-${idx + 1}`}
                         type="text"
                         aria-label={`Lado derecho de la producción ${idx + 1}`}
                         value={row.rightText}

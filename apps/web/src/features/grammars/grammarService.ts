@@ -204,7 +204,8 @@ export function formatGrammarSingleLine(grammar: Grammar): string {
 export function parseSymbolList(raw: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
-  for (const token of raw.split(/[\s,;]+/)) {
+  // Separar solo por coma o espacio para preservar ";" como terminal válido (ej. separador de sentencias).
+  for (const token of raw.split(/[\s,]+/)) {
     const clean = token.trim();
     if (clean && !seen.has(clean)) {
       seen.add(clean);

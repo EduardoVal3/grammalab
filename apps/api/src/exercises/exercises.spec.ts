@@ -63,6 +63,7 @@ const L2_GRAMMAR = {
 describe('ExercisesController & ExercisesService (Subfase 2.3)', () => {
   let app: INestApplication;
   let userToken: string;
+  let otherToken: string;
 
   const prismaMock = {
     grammar: {
@@ -104,6 +105,10 @@ describe('ExercisesController & ExercisesService (Subfase 2.3)', () => {
 
     const jwtService = moduleRef.get(JwtService);
     userToken = await jwtService.signAsync({ sub: USER_ID, email: 'eduardo@unah.hn' });
+    otherToken = await jwtService.signAsync({
+      sub: 'c0000000-0000-4000-8000-000000000099',
+      email: 'otro@unah.hn',
+    });
   });
 
   afterAll(async () => {
@@ -412,5 +417,79 @@ describe('ExercisesController & ExercisesService (Subfase 2.3)', () => {
     expect(prismaMock.exerciseAttempt.findMany).toHaveBeenLastCalledWith(
       expect.objectContaining({ where: { sessionKey: 'guest-abc' } }),
     );
+  });
+
+  it('protege privacidad, valida UUID/DTO y oculta expectedJson en exercises (Subfase 4.2)', async () => {
+    await request(app.getHttpServer()).get('/api/exercises/id-invalido').expect(400);
+
+    const PRIVATE_EX_ID = 'b0000000-0000-4000-8000-000000000099';
+    const PRIVATE_GRAMMAR = {
+      ...L1_GRAMMAR,
+      id: 'a0000000-0000-4000-8000-000000000099',
+      isTemplate: false,
+      isPublic: false,
+      ownerId: USER_ID,
+    };
+
+    const PRIVATE_EX_PUBLIC = {
+      id: PRIVATE_EX_ID,
+      grammarId: PRIVATE_GRAMMAR.id,
+      mode: ExerciseMode.MEMBERSHIP,
+      difficulty: ExerciseDifficulty.BASIC,
+      prompt: 'Ejercicio privado',
+      payloadJson: { input: 'aab' },
+      isTemplate: false,
+      createdAt: new Date(),
+      grammar: PRIVATE_GRAMMAR,
+    };
+
+    prismaMock.exercise.findUnique.mockResolvedValue(PRIVATE_EX_PUBLIC);
+
+    // Invitado y otro usuario no pueden consultar ni evaluar ejercicio de gramática privada ajena
+    await request(app.getHttpServer()).get(`/api/exercises/${PRIVATE_EX_ID}`).expect(403);
+    await request(app.getHttpServer())
+      .get(`/api/exercises/${PRIVATE_EX_ID}`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .expect(403);
+
+    prismaMock.exercise.findUnique.mockResolvedValueOnce({
+      ...PRIVATE_EX_PUBLIC,
+      expectedJson: { accepted: true },
+    });
+    await request(app.getHttpServer())
+      .post(`/api/exercises/${PRIVATE_EX_ID}/evaluate`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ answer: { accepted: true } })
+      .expect(403);
+
+    // El dueño sí puede acceder y nunca recibe expectedJson, ownerId ni isPublic
+    const ownerRes = await request(app.getHttpServer())
+      .get(`/api/exercises/${PRIVATE_EX_ID}`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .expect(200);
+    expect(ownerRes.body.expectedJson).toBeUndefined();
+    expect(ownerRes.body.grammar.ownerId).toBeUndefined();
+    expect(ownerRes.body.grammar.isPublic).toBeUndefined();
+    const selectArg = prismaMock.exercise.findUnique.mock.calls.at(-1)?.[0]?.select;
+    expect(selectArg?.expectedJson).toBeUndefined();
+
+    // Rechaza campos extra no permitidos en evaluate
+    await request(app.getHttpServer())
+      .post(`/api/exercises/${PRIVATE_EX_ID}/evaluate`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ answer: { accepted: true }, isCorrect: true })
+      .expect(400);
+
+    // POST /api/exercises/generate sobre gramática privada ajena -> 403
+    prismaMock.grammar.findUnique.mockResolvedValueOnce(PRIVATE_GRAMMAR);
+    await request(app.getHttpServer())
+      .post('/api/exercises/generate')
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({
+        grammarId: PRIVATE_GRAMMAR.id,
+        mode: ExerciseMode.MEMBERSHIP,
+        difficulty: ExerciseDifficulty.BASIC,
+      })
+      .expect(403);
   });
 });

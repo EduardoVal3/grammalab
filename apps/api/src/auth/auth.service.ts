@@ -39,7 +39,12 @@ export class AuthService {
     const ok = found && (await bcrypt.compare(dto.password, found.passwordHash));
     if (!found || !ok) throw new UnauthorizedException('Credenciales inválidas');
 
-    const { passwordHash, ...user } = found;
+    const user = {
+      id: found.id,
+      name: found.name,
+      email: found.email,
+      createdAt: found.createdAt,
+    };
     return { user, accessToken: await this.sign(user) };
   }
 

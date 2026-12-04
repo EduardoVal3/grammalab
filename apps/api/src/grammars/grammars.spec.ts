@@ -337,4 +337,46 @@ describe('GrammarsController & GrammarsService (Subfase 2.2)', () => {
     expect(cykFail.body.accepted).toBe(false);
     expect(cykFail.body.failure.reason).toBe('NOT_DERIVABLE');
   });
+
+  it('bloquea inyección de campos protegidos (isTemplate/ownerId), borrado ajeno y simulación de gramática privada (Subfase 4.2)', async () => {
+    await request(app.getHttpServer())
+      .post('/api/grammars')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ title: 'Inyección', definitionJson: L1_DEF, isTemplate: true })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .post('/api/grammars')
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ title: 'Inyección', definitionJson: L1_DEF, ownerId: OTHER_USER_ID })
+      .expect(400);
+
+    await request(app.getHttpServer())
+      .patch(`/api/grammars/${USER_GRAMMAR_ID}`)
+      .set('Authorization', `Bearer ${ownerToken}`)
+      .send({ isTemplate: true })
+      .expect(400);
+
+    prismaMock.grammar.findUnique.mockResolvedValue({
+      id: USER_GRAMMAR_ID,
+      title: 'Privada',
+      type: GrammarType.REGULAR,
+      definitionJson: L1_DEF,
+      isTemplate: false,
+      isPublic: false,
+      ownerId: OWNER_ID,
+    });
+
+    await request(app.getHttpServer())
+      .delete(`/api/grammars/${USER_GRAMMAR_ID}`)
+      .set('Authorization', `Bearer ${otherToken}`)
+      .expect(403);
+    expect(prismaMock.grammar.delete).not.toHaveBeenCalled();
+
+    await request(app.getHttpServer())
+      .post('/api/grammars/simulate')
+      .set('Authorization', `Bearer ${otherToken}`)
+      .send({ grammarId: USER_GRAMMAR_ID, input: 'aab' })
+      .expect(403);
+  });
 });

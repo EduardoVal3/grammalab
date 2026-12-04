@@ -520,4 +520,31 @@ describe('AssistantController & AssistantService (Subfase 3.2)', () => {
       .send({ exerciseId: EX_L2_CORR, level: 1 })
       .expect(403);
   });
+
+  it('conmuta entre modelos gratuitos de Gemini configurados en GEMINI_MODELS ante HTTP 429 antes de usar Groq', async () => {
+    envValues.GEMINI_MODELS =
+      'gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemma-4-26b-a4b-it';
+
+    mockGenerateContent
+      .mockRejectedValueOnce(Object.assign(new Error('Too Many Requests'), { status: 429 }))
+      .mockResolvedValueOnce({
+        text: 'Revisa qué símbolo queda pendiente en la pila al terminar la cadena.',
+      });
+
+    const res = await request(app.getHttpServer())
+      .post('/api/assistant/hint')
+      .send({ exerciseId: EX_L2_CORR, input: '(()', level: 1 })
+      .expect(200);
+
+    expect(res.body).toMatchObject({
+      interactionType: AiInteractionType.HINT_L1,
+      provider: AiProvider.GEMINI,
+      model: 'gemini-3.1-flash-lite',
+      fallbackUsed: true,
+    });
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+    expect(mockGenerateContent.mock.calls[0][0].model).toBe('gemini-3.5-flash-lite');
+    expect(mockGenerateContent.mock.calls[1][0].model).toBe('gemini-3.1-flash-lite');
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
 });

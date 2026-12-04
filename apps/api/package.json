@@ -19,6 +19,7 @@
     "seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
+    "@grammalab/formal-engine": "0.1.0",
     "@nestjs/common": "^11.0.0",
     "@nestjs/config": "^12.1.0",
     "@nestjs/core": "^11.0.0",
@@ -55,8 +56,18 @@
     "rootDir": "src",
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
-      "^.+\\.(t|j)s$": "ts-jest"
+      "^.+\\.(t|j)s$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "allowJs": true
+          }
+        }
+      ]
     },
+    "transformIgnorePatterns": [
+      "node_modules/(?!(@nestjs/jwt)/)"
+    ],
     "testEnvironment": "node"
   }
 }

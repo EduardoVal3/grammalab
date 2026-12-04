@@ -7,6 +7,7 @@ import {
 import {
   automatonToGraph,
   cykParse,
+  diagnoseSimulation,
   grammarToDFA,
   grammarToPDA,
   inferDefinitionFromText,
@@ -19,6 +20,7 @@ import type {
   AutomatonGraph,
   CYKResult,
   DFA,
+  DiagnosticResult,
   Grammar as FormalGrammar,
   GrammarValidationResult,
   PDA,
@@ -40,15 +42,18 @@ import {
 export type SimulateResponse =
   | (SimulationResult & {
       validation: GrammarValidationResult;
+      diagnostic: DiagnosticResult;
       dfa: DFA;
       graph: AutomatonGraph;
     })
   | (SimulationResult & {
       validation: GrammarValidationResult;
+      diagnostic: DiagnosticResult;
       pda: PDA;
     })
   | (CYKResult & {
       validation: GrammarValidationResult;
+      diagnostic: DiagnosticResult;
     });
 
 type StoredDefinition = FormalGrammar & { pdaConfig?: unknown };
@@ -231,21 +236,31 @@ export class GrammarsService {
       const dfa = grammarToDFA(formalGrammar);
       const graph = automatonToGraph(dfa);
       const result = simulateDFA(dfa, dto.input);
-      return { ...result, validation, dfa, graph };
+      const diagnostic = diagnoseSimulation(result, { grammar: formalGrammar, dfa });
+      return { ...result, validation, diagnostic, dfa, graph };
     }
 
     if (engine === 'PDA') {
       if (isValidPdaConfig(rawDefinition.pdaConfig)) {
         const result = simulatePDA(rawDefinition.pdaConfig, dto.input);
-        return { ...result, validation, pda: rawDefinition.pdaConfig };
+        const diagnostic = diagnoseSimulation(result, {
+          grammar: formalGrammar,
+          pda: rawDefinition.pdaConfig,
+        });
+        return { ...result, validation, diagnostic, pda: rawDefinition.pdaConfig };
       }
       const pda = grammarToPDA(formalGrammar);
       const result = simulateGrammarPDA(formalGrammar, dto.input);
-      return { ...result, validation, pda };
+      const diagnostic = diagnoseSimulation(result, { grammar: formalGrammar });
+      return { ...result, validation, diagnostic, pda };
     }
 
     const result = cykParse(formalGrammar, dto.input);
-    return { ...result, validation };
+    const diagnostic = diagnoseSimulation(result, {
+      grammar: formalGrammar,
+      pda: isValidPdaConfig(rawDefinition.pdaConfig) ? rawDefinition.pdaConfig : undefined,
+    });
+    return { ...result, validation, diagnostic };
   }
 
   private assertValidGrammar(

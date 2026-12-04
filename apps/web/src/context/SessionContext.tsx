@@ -7,7 +7,12 @@ import {
   type ReactNode,
 } from 'react';
 
-import { ApiError, apiRequest, TOKEN_KEY, SESSION_KEY } from '../api/client';
+import {
+  ApiError,
+  apiRequest,
+  getOrCreateSessionKey,
+  TOKEN_KEY,
+} from '../api/client';
 
 export interface SessionUser {
   id: string;
@@ -27,23 +32,12 @@ const SessionContext = createContext<SessionContextType | undefined>(
   undefined
 );
 
-function getSessionKey(): string {
-  let sessionKey = localStorage.getItem(SESSION_KEY);
-
-  if (!sessionKey) {
-    sessionKey = crypto.randomUUID();
-    localStorage.setItem(SESSION_KEY, sessionKey);
-  }
-
-  return sessionKey;
-}
-
 interface SessionProviderProps {
   children: ReactNode;
 }
 
 export function SessionProvider({ children }: SessionProviderProps) {
-  const [sessionKey] = useState(getSessionKey);
+  const [sessionKey] = useState(getOrCreateSessionKey);
 
   const [user, setUser] = useState<SessionUser | null>(() => {
     const token = localStorage.getItem(TOKEN_KEY);

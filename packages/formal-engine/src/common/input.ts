@@ -23,16 +23,19 @@ export function tokenizeInput(input: string | string[], alphabet: string[]): Tok
     raw = input;
   } else if (isEpsilonToken(input)) {
     raw = [];
-  } else if (/\s/.test(input.trim())) {
-    raw = input.trim().split(/\s+/);
   } else {
-    const sorted = [...alphabet].filter(Boolean).sort((a, b) => b.length - a.length);
-    raw = [];
-    let i = 0;
-    while (i < input.length) {
-      const match = sorted.find((s) => input.startsWith(s, i)) ?? input[i];
-      raw.push(match);
-      i += match.length;
+    const text = known.has(' ') ? input : input.trim();
+    if (/\s/.test(text) && !known.has(' ')) {
+      raw = text.split(/\s+/);
+    } else {
+      const sorted = [...alphabet].filter(Boolean).sort((a, b) => b.length - a.length);
+      raw = [];
+      let i = 0;
+      while (i < text.length) {
+        const match = sorted.find((s) => text.startsWith(s, i)) ?? text[i];
+        raw.push(match);
+        i += match.length;
+      }
     }
   }
 

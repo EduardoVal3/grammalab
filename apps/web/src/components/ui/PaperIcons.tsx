@@ -139,3 +139,69 @@ export function UserStampIcon({ className = 'h-4 w-4', ...props }: IconProps) {
     </svg>
   );
 }
+
+export function PlusMarkIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path d="M10 4.5V15.5M4.5 10H15.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+export function CopyFoldIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <rect x="7" y="7" width="9" height="9" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M13 7V4H4V13H7" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="miter" />
+    </svg>
+  );
+}
+
+export function TrashCutIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path
+        d="M4 6H16M7.5 6V4H12.5V6M6 6L6.6 16H13.4L14 6"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="square"
+        strokeLinejoin="miter"
+      />
+    </svg>
+  );
+}
+
+export function DownloadTrayIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path
+        d="M10 3.5V12.5M6.5 9.5L10 13L13.5 9.5M4 15.5H16"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+export function UploadTrayIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <path
+        d="M10 13V4M6.5 7.5L10 4L13.5 7.5M4 15.5H16"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+export function SearchLensIcon({ className = 'h-4 w-4', ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className} {...props}>
+      <circle cx="9" cy="9" r="4.8" stroke="currentColor" strokeWidth="1.7" />
+      <path d="M12.8 12.8L16.2 16.2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+    </svg>
+  );
+}

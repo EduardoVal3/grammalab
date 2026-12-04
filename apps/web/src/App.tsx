@@ -4,6 +4,7 @@ import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import ApiStatus from './components/ApiStatus';
 import AuthModal from './features/auth/AuthModal';
 import AuthStatusControl from './features/auth/AuthStatusControl';
+import ComparisonWorkspace from './features/diagnostics/ComparisonWorkspace';
 import GrammarWorkspace from './features/grammars/GrammarWorkspace';
 import SimulatorWorkspace from './features/simulator/SimulatorWorkspace';
 
@@ -15,42 +16,31 @@ const navigation = [
   { name: 'Ejercicios', path: '/ejercicios' },
 ];
 
-function Comparativa() {
-  return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-      <span className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
-        Próximamente
-      </span>
-
-      <h1 className="mt-3 text-2xl font-bold text-slate-800">
-        Comparativa de modelos
-      </h1>
-
-      <p className="mt-3 max-w-2xl leading-relaxed text-slate-500">
-        En este espacio podrás comparar el comportamiento y las
-        características de los modelos de cómputo formal.
-        Esta herramienta estará disponible en una próxima actualización.
-      </p>
-    </section>
-  );
-}
-
 function Inicio() {
   const modules = [
     {
+      title: 'Comparativa L₁ vs L₂',
+      description: 'Contrasta memoria finita (AFD) frente a pila LIFO (PDA) lado a lado.',
+      path: '/comparativa',
+      badge: 'L₁/L₂',
+    },
+    {
       title: 'Constructor',
-      description: 'Diseña y trabaja con gramáticas formales.',
+      description: 'Diseña, valida y clasifica gramáticas formales Tipo 3 y Tipo 2.',
       path: '/constructor',
+      badge: 'G',
     },
     {
       title: 'Simulador',
-      description: 'Explora el comportamiento de los modelos.',
+      description: 'Explora paso a paso AFD, PDA y árboles CYK con diagnóstico formal.',
       path: '/simulador',
+      badge: 'δ',
     },
     {
       title: 'Ejercicios',
-      description: 'Refuerza tus conocimientos mediante prácticas.',
+      description: 'Practica con evaluación determinista, progreso y Tutor IA.',
       path: '/ejercicios',
+      badge: '✓',
     },
   ];
 
@@ -70,12 +60,20 @@ function Inicio() {
           formales y teoría de la computación.
         </p>
 
-        <Link
-          to="/constructor"
-          className="mt-7 inline-flex rounded-lg bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50"
-        >
-          Comenzar a explorar
-        </Link>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link
+            to="/comparativa"
+            className="inline-flex rounded-lg bg-white px-5 py-3 font-semibold text-indigo-700 transition hover:bg-indigo-50"
+          >
+            Comparar L₁ vs L₂
+          </Link>
+          <Link
+            to="/constructor"
+            className="inline-flex rounded-lg border border-indigo-300/60 bg-indigo-500/40 px-5 py-3 font-semibold text-white transition hover:bg-indigo-500/70"
+          >
+            Ir al Constructor
+          </Link>
+        </div>
       </section>
 
       <section>
@@ -88,15 +86,15 @@ function Inicio() {
           </p>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {modules.map((module) => (
             <Link
               key={module.path}
               to={module.path}
               className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-indigo-300 hover:shadow-md"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-2xl font-bold text-indigo-600">
-                
+              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 font-mono text-lg font-bold text-indigo-600">
+                {module.badge}
               </span>
 
               <h3 className="mt-5 text-lg font-bold text-slate-800">
@@ -198,7 +196,7 @@ function App() {
         )}
 
         <Routes>
-          <Route path="/comparativa" element={<Comparativa />} />
+          <Route path="/comparativa" element={<ComparisonWorkspace />} />
           <Route path="/" element={<Inicio />} />
           <Route
             path="/constructor"

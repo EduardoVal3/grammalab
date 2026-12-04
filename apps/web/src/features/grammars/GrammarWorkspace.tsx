@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import GrammarConstructor, {
   createDraftFromRecord,
@@ -12,7 +12,6 @@ import {
   deleteGrammar,
   downloadGrammarAsJson,
   listGrammars,
-  OFFICIAL_TEMPLATE_GRAMMARS,
   updateGrammar,
 } from './grammarService';
 import type { GrammarRecord, SaveGrammarInput } from './types';
@@ -31,18 +30,13 @@ export default function GrammarWorkspace({
 }: GrammarWorkspaceProps) {
   const { user, isAuthenticated } = useSession();
 
-  const [grammars, setGrammars] = useState<GrammarRecord[]>(
-    OFFICIAL_TEMPLATE_GRAMMARS
-  );
-  const [dataSource, setDataSource] = useState<'api' | 'local-stub'>(
-    'local-stub'
-  );
+  const [grammars, setGrammars] = useState<GrammarRecord[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [draft, setDraft] = useState<GrammarDraft>(() =>
-    createDraftFromRecord(OFFICIAL_TEMPLATE_GRAMMARS[0])
-  );
+  const [draft, setDraft] = useState<GrammarDraft>(() => createEmptyDraft());
   const [notice, setNotice] = useState<NoticeState | null>(null);
+  const initializedRef = useRef(false);
 
   const showNotice = useCallback(
     (message: string, variant: 'success' | 'error' = 'success') => {
@@ -53,24 +47,32 @@ export default function GrammarWorkspace({
 
   const refreshLibrary = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const result = await listGrammars(user?.id ?? null);
-      setGrammars(result.grammars);
-      setDataSource(result.source);
+      const loaded = await listGrammars();
+      setGrammars(loaded);
+      if (!initializedRef.current && loaded.length > 0) {
+        initializedRef.current = true;
+        setDraft((prev) =>
+          prev.editingId === null && !prev.title.trim()
+            ? createDraftFromRecord(loaded[0], false)
+            : prev
+        );
+      }
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : 'No se pudo cargar la biblioteca de gramáticas.';
-      showNotice(message, 'error');
+      setLoadError(message);
     } finally {
       setLoading(false);
     }
-  }, [user?.id, showNotice]);
+  }, []);
 
   useEffect(() => {
     void refreshLibrary();
-  }, [refreshLibrary]);
+  }, [refreshLibrary, user?.id]);
 
   function handleSelectGrammar(grammar: GrammarRecord) {
     setDraft(createDraftFromRecord(grammar, false));
@@ -111,22 +113,18 @@ export default function GrammarWorkspace({
 
     setSaving(true);
     try {
-      const result =
+      const saved =
         mode === 'update' && draft.editingId && !draft.isTemplate
           ? await updateGrammar(draft.editingId, payload)
-          : await createGrammar(payload, user.id);
+          : await createGrammar(payload);
 
-      setDraft(createDraftFromRecord(result.grammar, false));
+      setDraft(createDraftFromRecord(saved, false));
       await refreshLibrary();
 
-      const suffix =
-        result.source === 'local-stub'
-          ? ' (almacenada localmente hasta integrar /api/grammars)'
-          : '';
       showNotice(
         mode === 'update'
-          ? `Gramática "${result.grammar.title}" actualizada${suffix}.`
-          : `Gramática "${result.grammar.title}" guardada${suffix}.`
+          ? `Gramática "${saved.title}" actualizada.`
+          : `Gramática "${saved.title}" guardada.`
       );
     } catch (err) {
       const message =
@@ -212,7 +210,8 @@ export default function GrammarWorkspace({
           selectedId={draft.editingId}
           currentUserId={user?.id ?? null}
           loading={loading}
-          dataSource={dataSource}
+          loadError={loadError}
+          onRetry={() => void refreshLibrary()}
           onSelect={handleSelectGrammar}
           onDuplicate={handleDuplicateGrammar}
           onDelete={(grammar) => void handleDeleteGrammar(grammar)}

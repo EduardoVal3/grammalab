@@ -63,8 +63,15 @@ export default function AuthModal({
       return 'Ingresa un correo electrónico válido.';
     }
 
-    if (password.length < 6) {
-      return 'La contraseña debe tener al menos 6 caracteres.';
+    if (mode === 'register') {
+      if (password.length < 8) {
+        return 'La contraseña debe tener al menos 8 caracteres.';
+      }
+      if (password.length > 72) {
+        return 'La contraseña no puede exceder los 72 caracteres.';
+      }
+    } else if (!password) {
+      return 'Ingresa tu contraseña.';
     }
 
     return null;
@@ -94,14 +101,10 @@ export default function AuthModal({
       setPassword('');
 
       if (onSuccessMessage) {
-        const suffix =
-          result.mode === 'local-stub'
-            ? ' (sesión local temporal hasta integrar /api/auth)'
-            : '';
         onSuccessMessage(
           mode === 'register'
-            ? `Cuenta creada para ${result.user.name}${suffix}.`
-            : `Sesión iniciada como ${result.user.name}${suffix}.`
+            ? `Cuenta creada para ${result.user.name}.`
+            : `Sesión iniciada como ${result.user.name}.`
         );
       }
 
@@ -241,7 +244,9 @@ export default function AuthModal({
               }
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Mínimo 6 caracteres"
+              placeholder={
+                mode === 'register' ? 'Mínimo 8 caracteres' : 'Tu contraseña'
+              }
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
               disabled={submitting}
             />

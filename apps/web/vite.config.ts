@@ -8,6 +8,9 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  optimizeDeps: {
+    include: ['@grammalab/formal-engine']
+  },
   server: {
     port: 5173
   }

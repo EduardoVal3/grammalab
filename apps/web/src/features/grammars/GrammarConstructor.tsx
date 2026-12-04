@@ -1,14 +1,11 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   EPSILON_DISPLAY,
-  formatProductionRight,
   inferDefinitionFromText,
-  normalizeSymbolList,
   parseProductionsFromText,
-  serializeProductionsToText,
   tokenizeRightHandSide,
   validateAndClassifyGrammar,
-} from './formalEngineStub';
+} from '@grammalab/formal-engine';
 import {
   buildGrammarJsonExport,
   downloadGrammarAsJson,
@@ -20,6 +17,37 @@ import type {
   Production,
   SaveGrammarInput,
 } from './types';
+
+function normalizeSymbolList(raw: string): string[] {
+  const tokens = raw
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return Array.from(new Set(tokens));
+}
+
+function formatProductionRight(right: string[]): string {
+  if (right.length === 0) {
+    return EPSILON_DISPLAY;
+  }
+  return right.some((symbol) => symbol.length > 1)
+    ? right.join(' ')
+    : right.join('');
+}
+
+function serializeProductionsToText(productions: Production[]): string {
+  const grouped = new Map<string, string[]>();
+  for (const production of productions) {
+    const left = production.left.trim();
+    if (!left) continue;
+    const existing = grouped.get(left) ?? [];
+    existing.push(formatProductionRight(production.right));
+    grouped.set(left, existing);
+  }
+  return Array.from(grouped.entries())
+    .map(([left, alternatives]) => `${left} -> ${alternatives.join(' | ')}`)
+    .join('\n');
+}
 
 type EditorMode = 'form' | 'text';
 

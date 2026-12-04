@@ -9,7 +9,8 @@ interface GrammarLibraryProps {
   selectedId: string | null;
   currentUserId: string | null;
   loading: boolean;
-  dataSource: 'api' | 'local-stub';
+  loadError: string | null;
+  onRetry: () => void;
   onSelect: (grammar: GrammarRecord) => void;
   onDuplicate: (grammar: GrammarRecord) => void;
   onDelete: (grammar: GrammarRecord) => void;
@@ -22,7 +23,8 @@ export default function GrammarLibrary({
   selectedId,
   currentUserId,
   loading,
-  dataSource,
+  loadError,
+  onRetry,
   onSelect,
   onDuplicate,
   onDelete,
@@ -85,10 +87,16 @@ export default function GrammarLibrary({
         </button>
       </div>
 
-      {dataSource === 'local-stub' && (
-        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Mostrando plantillas locales temporales mientras se integra{' '}
-          <code className="font-mono">/api/grammars</code>.
+      {loadError && (
+        <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="shrink-0 rounded border border-red-300 bg-white px-2 py-0.5 font-semibold text-red-700 transition hover:bg-red-100"
+          >
+            Reintentar
+          </button>
         </div>
       )}
 

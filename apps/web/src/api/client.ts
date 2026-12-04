@@ -54,8 +54,14 @@ export async function apiRequest<T>(
       let message = 'Ocurrió un error al comunicarse con el servidor.';
 
       try {
-        const errorData = await response.json();
-        message = errorData.message ?? message;
+        const errorData = (await response.json()) as {
+          message?: string | string[];
+        };
+        if (Array.isArray(errorData.message) && errorData.message.length > 0) {
+          message = errorData.message.join('. ');
+        } else if (typeof errorData.message === 'string' && errorData.message) {
+          message = errorData.message;
+        }
       } catch {
         // La respuesta de error no contenía JSON.
       }

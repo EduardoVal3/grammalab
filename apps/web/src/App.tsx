@@ -1,6 +1,10 @@
 
+import { useState } from 'react';
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import ApiStatus from './components/ApiStatus';
+import AuthModal from './features/auth/AuthModal';
+import AuthStatusControl from './features/auth/AuthStatusControl';
+import GrammarWorkspace from './features/grammars/GrammarWorkspace';
 
 const navigation = [
   { name: 'Inicio', path: '/' },
@@ -113,10 +117,6 @@ function Inicio() {
   );
 }
 
-function Constructor() {
-  return <h1 className="text-2xl font-bold">Constructor de gramáticas</h1>;
-}
-
 function Simulador() {
   return <h1 className="text-2xl font-bold">Simulador</h1>;
 }
@@ -126,6 +126,17 @@ function Ejercicios() {
 }
 
 function App() {
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>(
+    'login'
+  );
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+
+  function openAuthModal(mode: 'login' | 'register' = 'login') {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white">
@@ -164,15 +175,42 @@ function App() {
             ))}
           </div>
 
-          <ApiStatus />
+          <div className="flex flex-wrap items-center gap-3">
+            <ApiStatus />
+            <AuthStatusControl onOpenAuth={openAuthModal} />
+          </div>
         </nav>
       </header>
 
       <main className="mx-auto min-h-[calc(100vh-100px)] max-w-7xl px-6 py-10">
+        {authNotice && (
+          <div
+            role="status"
+            className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          >
+            <span>{authNotice}</span>
+            <button
+              type="button"
+              onClick={() => setAuthNotice(null)}
+              className="text-xs font-semibold opacity-70 hover:opacity-100"
+              aria-label="Cerrar notificación de sesión"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         <Routes>
           <Route path="/comparativa" element={<Comparativa />} />
           <Route path="/" element={<Inicio />} />
-          <Route path="/constructor" element={<Constructor />} />
+          <Route
+            path="/constructor"
+            element={
+              <GrammarWorkspace
+                onRequestAuth={() => openAuthModal('login')}
+              />
+            }
+          />
           <Route path="/simulador" element={<Simulador />} />
           <Route path="/ejercicios" element={<Ejercicios />} />
           <Route
@@ -195,6 +233,13 @@ function App() {
       <footer className="border-t border-slate-200 bg-white px-6 py-5 text-center text-sm text-slate-500">
         GrammaLab · Plataforma educativa de teoría de la computación
       </footer>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+        onSuccessMessage={(message) => setAuthNotice(message)}
+      />
     </div>
   );
 }

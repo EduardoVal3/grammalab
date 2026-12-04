@@ -2,13 +2,14 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   type ReactNode,
 } from 'react';
 
-import { TOKEN_KEY, SESSION_KEY } from '../api/client';
+import { ApiError, apiRequest, TOKEN_KEY, SESSION_KEY } from '../api/client';
 
-interface SessionUser {
+export interface SessionUser {
   id: string;
   name: string;
   email: string;
@@ -45,9 +46,12 @@ export function SessionProvider({ children }: SessionProviderProps) {
   const [sessionKey] = useState(getSessionKey);
 
   const [user, setUser] = useState<SessionUser | null>(() => {
+    const token = localStorage.getItem(TOKEN_KEY);
     const storedUser = localStorage.getItem('grammalab.user');
 
-    if (!storedUser) {
+    if (!token || !storedUser) {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem('grammalab.user');
       return null;
     }
 
@@ -58,6 +62,33 @@ export function SessionProvider({ children }: SessionProviderProps) {
       return null;
     }
   });
+
+  useEffect(() => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      return;
+    }
+
+    let cancelled = false;
+    apiRequest<SessionUser>('/auth/me')
+      .then((currentUser) => {
+        if (cancelled) return;
+        localStorage.setItem('grammalab.user', JSON.stringify(currentUser));
+        setUser(currentUser);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        if (error instanceof ApiError && error.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem('grammalab.user');
+          setUser(null);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const login = (token: string, user: SessionUser) => {
     localStorage.setItem(TOKEN_KEY, token);

@@ -80,24 +80,40 @@ function extractFormalGrammar(definitionJson: unknown): {
   };
 }
 
+function maskClassificationGrammarType<
+  G extends { type: unknown },
+  T extends { mode: ExerciseMode; grammar: G },
+>(exercise: T) {
+  return {
+    ...exercise,
+    grammar: {
+      ...exercise.grammar,
+      type: exercise.mode === ExerciseMode.CLASSIFICATION ? null : exercise.grammar.type,
+    },
+  };
+}
+
 @Injectable()
 export class ExercisesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(query: ListExercisesQueryDto) {
-    return this.prisma.exercise.findMany({
+  async findAll(query: ListExercisesQueryDto, user?: AuthUser) {
+    const exercises = await this.prisma.exercise.findMany({
       where: {
         ...(query.mode ? { mode: query.mode } : {}),
         ...(query.difficulty ? { difficulty: query.difficulty } : {}),
         ...(query.grammarId ? { grammarId: query.grammarId } : {}),
         grammar: {
-          OR: [{ isTemplate: true }, { isPublic: true }],
+          OR: user
+            ? [{ isTemplate: true }, { isPublic: true }, { ownerId: user.sub }]
+            : [{ isTemplate: true }, { isPublic: true }],
           ...(query.grammarType ? { type: query.grammarType } : {}),
         },
       },
       select: PUBLIC_EXERCISE_SELECT,
       orderBy: [{ isTemplate: 'desc' }, { difficulty: 'asc' }, { createdAt: 'desc' }],
     });
+    return exercises.map(maskClassificationGrammarType);
   }
 
   async findOne(id: string, user?: AuthUser) {
@@ -125,10 +141,10 @@ export class ExercisesService {
       throw new ForbiddenException('No tienes permiso para acceder a este ejercicio privado.');
     }
     const { isPublic: _isPublic, ownerId: _ownerId, ...publicGrammar } = exercise.grammar;
-    return {
+    return maskClassificationGrammarType({
       ...exercise,
       grammar: publicGrammar,
-    };
+    });
   }
 
   async generate(dto: GenerateExerciseDto, user?: AuthUser) {
@@ -153,7 +169,7 @@ export class ExercisesService {
       throw new BadRequestException(message);
     }
 
-    return this.prisma.exercise.create({
+    const created = await this.prisma.exercise.create({
       data: {
         grammarId: grammarRecord.id,
         mode: dto.mode,
@@ -165,6 +181,7 @@ export class ExercisesService {
       },
       select: PUBLIC_EXERCISE_SELECT,
     });
+    return maskClassificationGrammarType(created);
   }
 
   async evaluate(

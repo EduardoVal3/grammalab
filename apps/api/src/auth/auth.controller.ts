@@ -1,4 +1,4 @@
-﻿import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+﻿import { Body, Controller, Get, Headers, HttpCode, Post, UseGuards } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { CurrentUser } from './current-user.decorator';
@@ -13,16 +13,22 @@ export class AuthController {
   @Post('register')
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  register(@Body() dto: RegisterDto) {
-    return this.auth.register(dto);
+  register(
+    @Body() dto: RegisterDto,
+    @Headers('x-session-key') headerSessionKey?: string,
+  ) {
+    return this.auth.register(dto, headerSessionKey);
   }
 
   @Post('login')
   @HttpCode(200)
   @UseGuards(ThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
-  login(@Body() dto: LoginDto) {
-    return this.auth.login(dto);
+  login(
+    @Body() dto: LoginDto,
+    @Headers('x-session-key') headerSessionKey?: string,
+  ) {
+    return this.auth.login(dto, headerSessionKey);
   }
 
   @Get('me') @UseGuards(JwtAuthGuard)

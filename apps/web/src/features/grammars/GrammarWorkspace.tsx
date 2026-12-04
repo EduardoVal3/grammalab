@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
+import type { SimulatorLocationState } from '../simulator/SimulatorWorkspace';
 import GrammarConstructor, {
   createDraftFromRecord,
   createEmptyDraft,
@@ -29,6 +31,7 @@ export default function GrammarWorkspace({
   onRequestAuth,
 }: GrammarWorkspaceProps) {
   const { user, isAuthenticated } = useSession();
+  const navigate = useNavigate();
 
   const [grammars, setGrammars] = useState<GrammarRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -77,6 +80,47 @@ export default function GrammarWorkspace({
   function handleSelectGrammar(grammar: GrammarRecord) {
     setDraft(createDraftFromRecord(grammar, false));
     setNotice(null);
+  }
+
+  function handleSimulateRecord(grammar: GrammarRecord) {
+    const state: SimulatorLocationState = {
+      grammarId: grammar.id,
+      grammar: grammar.definitionJson,
+      title: grammar.title,
+      description: grammar.description ?? '',
+    };
+    navigate(`/simulador?grammarId=${encodeURIComponent(grammar.id)}`, {
+      state,
+    });
+  }
+
+  function handleSimulateDraft() {
+    const matched = draft.editingId
+      ? grammars.find((g) => g.id === draft.editingId)
+      : undefined;
+    const isUnchangedFromMatched =
+      matched !== undefined &&
+      JSON.stringify({
+        nonTerminals: matched.definitionJson.nonTerminals,
+        terminals: matched.definitionJson.terminals,
+        startSymbol: matched.definitionJson.startSymbol,
+        productions: matched.definitionJson.productions,
+      }) === JSON.stringify(draft.definition);
+
+    const state: SimulatorLocationState = {
+      grammarId: isUnchangedFromMatched ? matched.id : undefined,
+      grammar: isUnchangedFromMatched
+        ? matched.definitionJson
+        : draft.definition,
+      title: draft.title.trim() || 'Gramática del Constructor',
+      description: draft.description.trim(),
+    };
+    navigate(
+      isUnchangedFromMatched
+        ? `/simulador?grammarId=${encodeURIComponent(matched.id)}`
+        : '/simulador',
+      { state }
+    );
   }
 
   function handleDuplicateGrammar(grammar: GrammarRecord) {
@@ -213,6 +257,7 @@ export default function GrammarWorkspace({
           loadError={loadError}
           onRetry={() => void refreshLibrary()}
           onSelect={handleSelectGrammar}
+          onSimulate={handleSimulateRecord}
           onDuplicate={handleDuplicateGrammar}
           onDelete={(grammar) => void handleDeleteGrammar(grammar)}
           onExport={handleExportRecord}
@@ -227,6 +272,7 @@ export default function GrammarWorkspace({
           onSave={(payload, mode) => void handleSaveGrammar(payload, mode)}
           onRequestAuth={onRequestAuth}
           onResetNew={handleResetNew}
+          onSimulate={handleSimulateDraft}
           onNotify={showNotice}
         />
       </div>

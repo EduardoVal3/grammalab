@@ -1,20 +1,23 @@
-import type { Grammar, GrammarType } from '@grammalab/formal-engine';
+import type { Grammar, GrammarType, PDA } from '@grammalab/formal-engine';
 
 export type {
   Grammar as GrammarDefinition,
   GrammarType,
   GrammarValidationResult,
   NonRegularProductionDetail,
+  PDA,
   Production,
   RegularLinearity,
 } from '@grammalab/formal-engine';
+
+export type StoredGrammarDefinition = Grammar & { pdaConfig?: PDA };
 
 export interface GrammarRecord {
   id: string;
   title: string;
   description?: string | null;
   type: GrammarType;
-  definitionJson: Grammar;
+  definitionJson: StoredGrammarDefinition;
   isTemplate: boolean;
   isPublic: boolean;
   ownerId?: string | null;

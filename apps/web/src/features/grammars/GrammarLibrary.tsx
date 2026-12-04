@@ -12,6 +12,7 @@ interface GrammarLibraryProps {
   loadError: string | null;
   onRetry: () => void;
   onSelect: (grammar: GrammarRecord) => void;
+  onSimulate: (grammar: GrammarRecord) => void;
   onDuplicate: (grammar: GrammarRecord) => void;
   onDelete: (grammar: GrammarRecord) => void;
   onExport: (grammar: GrammarRecord) => void;
@@ -26,6 +27,7 @@ export default function GrammarLibrary({
   loadError,
   onRetry,
   onSelect,
+  onSimulate,
   onDuplicate,
   onDelete,
   onExport,
@@ -241,6 +243,14 @@ export default function GrammarLibrary({
                     className="rounded-md bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-indigo-700"
                   >
                     {isSelected ? 'Cargada' : 'Cargar'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onSimulate(grammar)}
+                    className="rounded-md border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                  >
+                    Simular
                   </button>
 
                   <button

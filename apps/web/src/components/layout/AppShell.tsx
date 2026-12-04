@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
 import AuthDialog from '../../features/auth/AuthDialog';
@@ -8,6 +8,12 @@ import {
   MenuTabsIcon,
   UserStampIcon,
 } from '../ui/PaperIcons';
+
+const AuthModalContext = createContext<(mode?: 'login' | 'register') => void>(() => {});
+
+export function useAuthModal() {
+  return useContext(AuthModalContext);
+}
 
 const NAV_ITEMS = [
   { label: 'Inicio', to: '/' },
@@ -28,13 +34,14 @@ export default function AppShell({ children }: AppShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
-  function openAuth(mode: 'login' | 'register' = 'login') {
+  const openAuth = useCallback((mode: 'login' | 'register' = 'login') => {
     setAuthMode(mode);
     setAuthOpen(true);
     setMobileNavOpen(false);
-  }
+  }, []);
 
   return (
+    <AuthModalContext.Provider value={openAuth}>
     <div className="min-h-screen flex flex-col">
       <header className="sticky top-0 z-30 border-b-2 border-[var(--kraft-seam)]/75 bg-[var(--kraft-base)] bg-[url('/textures/kraft-board.png')] bg-[length:512px_512px] shadow-[0_4px_12px_rgba(30,21,10,0.22)]">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
@@ -282,5 +289,6 @@ export default function AppShell({ children }: AppShellProps) {
         onAuthenticated={(msg) => setNotice(msg)}
       />
     </div>
+    </AuthModalContext.Provider>
   );
 }

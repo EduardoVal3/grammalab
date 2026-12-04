@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
 import { SessionProvider } from './context/SessionContext';
+import ComparisonPage from './features/comparison/ComparisonPage';
+import ConstructorPage from './features/grammars/ConstructorPage';
 import HomePage from './pages/HomePage';
 import WorkspacePlaceholderPage from './pages/WorkspacePlaceholderPage';
 
@@ -10,24 +12,8 @@ export default function App() {
       <AppShell>
         <Routes>
           <Route path="/" element={<HomePage />} />
-          <Route
-            path="/comparativa"
-            element={
-              <WorkspacePlaceholderPage
-                title="Comparativa L₁ y L₂"
-                description="Este espacio contrasta paso a paso la memoria finita de un autómata finito frente a la pila de un autómata con pila. Mientras completamos su reconstrucción visual, puedes probar ambos modelos en vivo desde la portada."
-              />
-            }
-          />
-          <Route
-            path="/constructor"
-            element={
-              <WorkspacePlaceholderPage
-                title="Constructor de gramáticas"
-                description="Aquí podrás crear, validar y clasificar tus propias gramáticas formales G = (V, Σ, P, S) junto a las plantillas oficiales."
-              />
-            }
-          />
+          <Route path="/comparativa" element={<ComparisonPage />} />
+          <Route path="/constructor" element={<ConstructorPage />} />
           <Route
             path="/simulador"
             element={

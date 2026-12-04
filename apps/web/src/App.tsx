@@ -3,6 +3,7 @@ import AppShell from './components/layout/AppShell';
 import { SessionProvider } from './context/SessionContext';
 import ComparisonPage from './features/comparison/ComparisonPage';
 import ConstructorPage from './features/grammars/ConstructorPage';
+import SimulatorPage from './features/simulator/SimulatorPage';
 import HomePage from './pages/HomePage';
 import WorkspacePlaceholderPage from './pages/WorkspacePlaceholderPage';
 
@@ -14,15 +15,7 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/comparativa" element={<ComparisonPage />} />
           <Route path="/constructor" element={<ConstructorPage />} />
-          <Route
-            path="/simulador"
-            element={
-              <WorkspacePlaceholderPage
-                title="Simulador paso a paso"
-                description="Aquí explorarás diagramas AFD, cintas con pila PDA, árboles de derivación CYK y diagnósticos detallados de cada cadena."
-              />
-            }
-          />
+          <Route path="/simulador" element={<SimulatorPage />} />
           <Route
             path="/ejercicios"
             element={

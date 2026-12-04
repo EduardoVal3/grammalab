@@ -48,6 +48,7 @@ describe('Grammar constructor helpers & official templates', () => {
 
     expect(() => parseImportedGrammarJson('{invalido')).toThrow(/JSON válido/);
     expect(() => parseImportedGrammarJson('{"title":"x"}')).toThrow(/campos obligatorios/);
-    expect(parseSymbolList('S, A, B, S  C;A')).toEqual(['S', 'A', 'B', 'C']);
+    expect(parseSymbolList('S, A, B, S  C')).toEqual(['S', 'A', 'B', 'C']);
+    expect(parseSymbolList(';, i, t, e, i')).toEqual([';', 'i', 't', 'e']);
   });
 });

@@ -69,6 +69,11 @@ Implementado como paquete compartido **`@grammalab/formal-engine`** (TypeScript 
   - *Simulador de Autómata con Pila (PDA):* Ejecución paso a paso sobre cinta de entrada, estado de control y pila animada (`push` / `pop`) con límite de pasos seguro contra bucles $\varepsilon$.
   - *Analizador CYK (vía Forma Normal de Chomsky):* Convierte GLC válidas a FNC, verifica pertenencia para cualquier GLC general ingresada por el usuario y reconstruye el árbol de derivación.
 - **Controles de reproducción:** Paso anterior, paso siguiente, reproducir/pausar, velocidad, reiniciar y tabla completa de configuraciones instantáneas.
+- **Contratos exportados por el motor (Subfase 2.1):**
+  - `grammarToNFA`, `nfaToDFA`, `grammarToDFA`, `simulateDFA`, `automatonToGraph` (nodos/aristas para React Flow).
+  - `simulatePDA(pda, input)`, `grammarToPDA`, `simulateGrammarPDA` y el PDA canónico `L2_PARENTHESES_PDA` (formato de `pdaConfig`; en `stack` el **último** elemento es el tope).
+  - `toCNF`, `nullableSymbols`, `cykParse` (tabla `table[len-1][i]` + árbol de derivación sin auxiliares de la FNC).
+  - Todas las simulaciones devuelven `SimulationResult { engine, input, accepted, halt, steps[], failure }`; `halt`/`failure.reason` ∈ `ACCEPTED | INVALID_SYMBOL | NO_TRANSITION | NON_ACCEPTING_STATE | STACK_UNDERFLOW | STACK_NOT_EMPTY | NOT_DERIVABLE | MAX_STEPS`, con `failure.position` y `failure.symbol` exactos para el diagnóstico. Topes: `MAX_STEPS = 500`, `MAX_CONFIGURATIONS = 20000`, `MAX_CYK_INPUT = 100`.
 
 ### 3.4 Módulo 4: Generador, Evaluador de Ejercicios y Diagnóstico Formal
 - **Modalidades de práctica:**

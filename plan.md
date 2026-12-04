@@ -68,7 +68,7 @@ flowchart TD
     - Documentar en `apps/api/.env.example` la configuración tanto para Docker como para PostgreSQL 17 local.
   - **Criterios de aceptación (DoD):** `apps/api` arranca en host local contra PostgreSQL 17 (Docker o local), `prisma migrate dev` corre limpio y `GET /api/health` responde `200 OK` con `{ status: "ok", db: "connected" }`.
 
-- [ ] **Subfase 1.2 — Paquete Compartido `@grammalab/formal-engine`: Tipos, Parser, Validador y Clasificador**
+- [x] **Subfase 1.2 — Paquete Compartido `@grammalab/formal-engine`: Tipos, Parser, Validador y Clasificador**
   - **Responsable:** Angela Baires (`20241900129`)
   - **Depende de:** Ninguna *(puede iniciar en paralelo a 1.1; al fusionar se vincula a `npm workspaces`)*
   - **Alcance / Carpeta principal:** `packages/formal-engine/src/{types,parser,index.ts}` + tests Vitest.
@@ -90,7 +90,7 @@ flowchart TD
     - Crear layout principal responsivo, navegación entre secciones (*Inicio / Comparativa*, *Constructor*, *Simulador*, *Ejercicios*), manejo de errores y banner de estado del servidor (`/api/health`).
   - **Criterios de aceptación (DoD):** `apps/web` arranca en `http://localhost:5173`, navega entre rutas base, compila con `npm run build` sin errores de tipos y muestra el estado de conexión con la API.
 
-- [ ] **Subfase 1.4 — Autenticación Ligera (JWT) y Seeds Oficiales en PostgreSQL**
+- [x] **Subfase 1.4 — Autenticación Ligera (JWT) y Seeds Oficiales en PostgreSQL**
   - **Responsable:** Angel Castillo (`20251900173`)
   - **Depende de:** `1.1`
   - **Alcance / Carpeta principal:** `apps/api/src/auth/*`, `apps/api/prisma/seed.ts`.
@@ -107,7 +107,7 @@ flowchart TD
 ### FASE 2: Motor Formal Completo y API Core
 *Meta: Completar el núcleo algorítmico (AFD, PDA, CYK, diagnósticos y generador), exponer los endpoints de gramáticas y ejercicios en NestJS, y construir el editor/biblioteca en el frontend.*
 
-- [ ] **Subfase 2.1 — Motor Dual Completo: Reconocedor Regular (AFD) y Libre de Contexto (PDA + FNC/CYK)**
+- [x] **Subfase 2.1 — Motor Dual Completo: Reconocedor Regular (AFD) y Libre de Contexto (PDA + FNC/CYK)**
   - **Responsable:** Angela Baires (`20241900129`)
   - **Depende de:** `1.2`
   - **Alcance / Carpeta principal:** `packages/formal-engine/src/{dfa,pda,cyk}/*` + tests Vitest.
@@ -117,7 +117,7 @@ flowchart TD
     - **Módulo FNC/CYK:** Conversión de GLC válida a Forma Normal de Chomsky, tabla CYK y reconstrucción de árbol de derivación para pertenencia general de GLC.
   - **Criterios de aceptación (DoD):** Pruebas unitarias pasando para $L_1$, $L_2$, $\varepsilon$, cadenas válidas/inválidas, ciclos $\varepsilon$ y GLC generales en CYK.
 
-- [ ] **Subfase 2.2 — API REST de Gramáticas y Simulación (`apps/api/src/grammars`)**
+- [x] **Subfase 2.2 — API REST de Gramáticas y Simulación (`apps/api/src/grammars`)**
   - **Responsable:** Eduardo Valenzuela (`20231001440`)
   - **Depende de:** `1.1`, `1.2`, `1.4`, `2.1`
   - **Alcance / Carpeta principal:** `apps/api/src/grammars/*`.
@@ -245,5 +245,8 @@ flowchart TD
 | :--- | :--- | :--- | :---: | :--- |
 | 2026-11-24 | Eduardo Valenzuela / Setup | `0.0` | `[x]` | Se crearon los archivos base de contexto y orquestación para agentes (`AGENTS.md`, `contexto-general.md`, `plan.md`, `workflow.md`, `rules.md`, `.gitignore`) y se inicializó el repositorio Git/GitHub en `main`. Listo para iniciar Fase 1 en paralelo (`1.1`, `1.2`, `1.3`). |
 | 2026-11-24 | Eduardo Valenzuela | `1.1` | `[x]` | Monorepo `npm workspaces` (`packages/*`, `apps/*`) con scripts raíz, `docker-compose.yml` exclusivo de `postgres:17-alpine`, `apps/api` (NestJS 11 + TypeScript strict + `ValidationPipe` global + CORS por `CORS_ORIGIN` + `PrismaExceptionFilter`), `schema.prisma` completo con migración inicial `20261125033829_init` aplicada y `GET /api/health` verificado (`200 OK`, `db: "connected"`). **Notas de handoff:** `PrismaModule` es global (`PrismaService`), `package.json` de `@grammalab/api` ya configura `prisma.seed` apuntando a `prisma/seed.ts` para Subfase `1.4` (Angel), y los scripts raíz usan `--workspaces --if-present` para integrar automáticamente `packages/formal-engine` (`1.2`) y `apps/web` (`1.3`) al hacer merge. |
-
 | 2026-11-26 | Jenifer Padilla | `1.3` | `[x]` | Se inicializó `apps/web` con React, Vite, TypeScript, Tailwind CSS y React Router DOM. Se implementó el cliente HTTP tipado en `src/api/client.ts`, con soporte para JWT y detección de tiempos de espera. Se creó `SessionContext` para gestionar sesiones de invitados mediante `localStorage` y usuarios autenticados. Se desarrolló el layout responsive con navegación entre Inicio, Comparativa (pantalla provisional), Constructor, Simulador y Ejercicios, además del componente de estado de conexión de `/api/health`. **Verificación:** frontend ejecutado en `localhost:5173`, navegación comprobada y compilación de producción exitosa. **Notas de handoff:** queda pendiente confirmar con la integración backend el mecanismo de envío de `sessionKey` en las solicitudes HTTP. No se implementaron encabezados no definidos en el contrato ni funcionalidades de persistencia de ejercicios, correspondientes a subfases posteriores. |
+| 2026-11-30 | Angela Baires | `1.2` | `[x]` | Creado `packages/formal-engine` (TS puro, CommonJS, Vitest; 54 tests). Exporta tipos `Grammar`, `Production`, `GrammarType`, `RegularLinearity`, `GrammarValidationResult`, `NonRegularProductionDetail` y funciones `isEpsilonToken`, `tokenizeRightHandSide`, `parseProductionsFromText`, `inferDefinitionFromText`, `formatProduction`, `validateAndClassifyGrammar`, con los mismos nombres y firmas que `formalEngineStub.ts` de la 2.4 para que Jenifer solo cambie el import. ε se representa como `right: []`. Ejecutar `npm install` tras hacer pull para enlazar el workspace y `npm run build --workspace=@grammalab/formal-engine` antes de usarlo en `api`/`web`. |
+| 2026-11-30 | Angela Baires | `2.1` | `[x]` | Motor dual en `packages/formal-engine` (104 tests). **AFD:** `grammarToNFA` (lineal derecha e izquierda) → `nfaToDFA` (subconjuntos, estados `q0…` con `subsets`) → `simulateDFA`; L1 da el AFD de 3 estados q0/q1/q2. `automatonToGraph` entrega `{ nodes, edges }` para React Flow. **PDA:** `simulatePDA(pda, input)` (búsqueda en anchura con `MAX_STEPS`/`MAX_CONFIGURATIONS`), `grammarToPDA`/`simulateGrammarPDA` para cualquier GLC y `L2_PARENTHESES_PDA` listo para el seed de L2 (`pdaConfig`). **CYK:** `toCNF` + `cykParse` con tabla y árbol. Contrato común `SimulationResult` con `steps[]` (estado, posición, símbolo, pila, operación) y `failure { reason, position, symbol, state, stack, message }` → base para el diagnóstico de la 2.3 (Angel), `/simulate` de la 2.2 (Eduardo) y el visualizador de la 3.1 (Jenifer). Detalle en `contexto-general.md` §3.3. |
+| 2026-12-02 | Angel Castillo | `1.4` | `[x]` | Auth en `apps/api/src/auth` (`register`, `login`, `me`; `JwtAuthGuard` y `OptionalJwtAuthGuard` exportados y `AuthModule` global, así que basta `@UseGuards(...)`). Respuesta: `{ user, accessToken }`; el JWT lleva `sub` (id) y `email`. Seeds idempotentes (upsert por id fijo) en `prisma/seed.ts` (6 plantillas: L1, L2 con `pdaConfig`, a^n b^n, identificadores, palíndromos, aritméticas) y `prisma/seed-exercises.ts` (9 ejercicios, 3 modos × 3 dificultades). Contrato de ejercicios: MEMBERSHIP `payload {input}` o `{candidates}` → `expected {accepted}` o `{validStrings}`; CLASSIFICATION `payload {options, justifications?}` → `expected {chomskyType, justificationId?}`; CORRECTION `payload {input}` → `expected {exampleCorrection}` (el evaluador debe validar con el motor, no solo comparar). Nota: `()()` no pertenece a L2. Agregar `JWT_SECRET` y `JWT_EXPIRES_IN` al `.env`. |
+| 2026-12-03 | Eduardo Valenzuela | `2.2` | `[x]` | API REST en `apps/api/src/grammars`: CRUD completo (`GET/POST/PATCH/DELETE /api/grammars`) con `JwtAuthGuard`/`OptionalJwtAuthGuard`, verificación de dueño e inmutabilidad de `isTemplate = true` (403); clasificación autoritativa siempre calculada por `@grammalab/formal-engine`; `POST /api/grammars/validate` (acepta `grammar`/`definitionJson` o `text`) y `POST /api/grammars/simulate` (acepta `grammar` o `grammarId`, soporta `DFA` con grafo React Flow, `PDA` usando `pdaConfig` o `grammarToPDA`, y `CYK` con tabla y árbol). Agregado `@grammalab/formal-engine` a `apps/api/package.json` y soporte Jest para ESM en `@nestjs/jwt`. 6 pruebas HTTP/servicio nuevas pasando (9/9 en `api`, 104/104 en `formal-engine`). |

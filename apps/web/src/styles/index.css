@@ -1,0 +1,413 @@
+@import "tailwindcss";
+
+/* ── Self-hosted typography (zero external font dependencies) ── */
+@font-face {
+  font-family: "Staatliches";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/staatliches-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Staatliches";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/staatliches-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* Core Material Palette — Cut Paper & Kraft Board */
+  --kraft-base: #c3af91;
+  --kraft-deep: #af9876;
+  --kraft-light: #d1c0a5;
+  --kraft-seam: #7c6648;
+  --kraft-rule: rgba(66, 51, 33, 0.38);
+
+  --pulp-base: #f0ece3;
+  --pulp-bright: #f8f5ed;
+  --pulp-shaded: #e2dacd;
+  --pulp-crease: #cfc5b3;
+
+  --ink-charcoal: #201d19;
+  --ink-muted: #322a21;
+  --ink-subtle: #4e4234;
+
+  --crimson-fold: #a52420;
+  --crimson-deep: #7c1815;
+  --crimson-bright: #ba302b;
+  --crimson-tint: #f4dfdc;
+
+  --forest-accept: #1b5438;
+  --forest-tint: #dcebe2;
+
+  /* Typography Tokens */
+  --font-display: "Staatliches", "Archivo", sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Directional Top-Left Light Elevation System */
+  --shadow-tab:
+    2px 4px 8px rgba(30, 21, 10, 0.28),
+    0 1px 2px rgba(30, 21, 10, 0.2),
+    inset 0 1px 0 rgba(255, 253, 247, 0.78),
+    inset 0 -1px 0 rgba(96, 77, 53, 0.34);
+
+  --shadow-sheet:
+    4px 9px 18px rgba(30, 21, 10, 0.26),
+    1px 2px 4px rgba(30, 21, 10, 0.18),
+    inset 0 1px 0 rgba(255, 253, 247, 0.8),
+    inset 0 -1px 0 rgba(102, 82, 56, 0.28);
+
+  --shadow-box:
+    6px 12px 24px rgba(28, 19, 9, 0.34),
+    2px 4px 8px rgba(28, 19, 9, 0.22),
+    inset 0 1px 0 rgba(255, 247, 232, 0.45),
+    inset 0 -2px 0 rgba(86, 67, 43, 0.36);
+
+  --shadow-plinth:
+    0 10px 20px rgba(26, 17, 8, 0.38),
+    0 3px 6px rgba(26, 17, 8, 0.24),
+    inset 0 1px 0 rgba(255, 246, 228, 0.52),
+    inset 0 -3px 0 rgba(74, 56, 35, 0.44);
+
+  --shadow-recess:
+    inset 2px 3px 7px rgba(30, 21, 10, 0.34),
+    inset -1px -1px 0 rgba(255, 246, 228, 0.48);
+
+  --shadow-crimson:
+    3px 6px 14px rgba(64, 13, 10, 0.38),
+    0 1px 3px rgba(30, 21, 10, 0.26),
+    inset 0 1px 0 rgba(255, 200, 194, 0.32),
+    inset 0 -2px 0 rgba(78, 13, 11, 0.56);
+
+  --ease-paper: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  color: var(--ink-charcoal);
+  background-color: var(--kraft-base);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--kraft-base);
+  background-image: url("/textures/kraft-board.png");
+  background-size: 512px 512px;
+  background-repeat: repeat;
+  color: var(--ink-charcoal);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Branded Browser Surfaces ── */
+::selection {
+  background-color: var(--crimson-fold);
+  color: var(--pulp-bright);
+}
+
+input,
+textarea {
+  caret-color: var(--crimson-fold);
+}
+
+:focus-visible {
+  outline: 2px solid var(--crimson-fold);
+  outline-offset: 2px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--kraft-deep);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #6d5940;
+  border: 2px solid var(--kraft-deep);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-charcoal);
+}
+
+/* ── Scored Kraft Board Architectural Frame ── */
+.board-frame {
+  border-left: 1px solid rgba(74, 57, 36, 0.48);
+  border-right: 1px solid rgba(74, 57, 36, 0.48);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 247, 232, 0.35),
+    inset -1px 0 0 rgba(74, 57, 36, 0.16);
+}
+
+.board-seam-top {
+  border-top: 2px solid rgba(74, 57, 36, 0.52);
+  box-shadow: inset 0 1px 0 rgba(255, 247, 232, 0.38);
+}
+
+/* ── Tactile Material Surfaces ── */
+.surface-kraft-panel {
+  background-color: var(--kraft-light);
+  background-image:
+    linear-gradient(155deg, rgba(255, 249, 236, 0.2) 0%, rgba(118, 92, 60, 0.14) 100%),
+    url("/textures/kraft-board.png");
+  background-size: auto, 512px 512px;
+  box-shadow: var(--shadow-box);
+  border: 1px solid rgba(86, 67, 43, 0.5);
+}
+
+.surface-pulp {
+  background-color: var(--pulp-base);
+  background-image: url("/textures/pulp-paper.png");
+  background-size: 512px 512px;
+  box-shadow: var(--shadow-sheet);
+  border: 1px solid rgba(102, 85, 62, 0.44);
+}
+
+.surface-pulp-tab {
+  background-color: var(--pulp-base);
+  background-image: url("/textures/pulp-paper.png");
+  background-size: 512px 512px;
+  box-shadow: var(--shadow-tab);
+  border: 1px solid rgba(98, 81, 59, 0.45);
+}
+
+.surface-crimson {
+  background-color: var(--crimson-fold);
+  background-image: url("/textures/pulp-paper.png");
+  background-blend-mode: multiply;
+  background-size: 512px 512px;
+  color: var(--pulp-bright);
+  box-shadow: var(--shadow-crimson);
+  border: 1px solid var(--crimson-deep);
+}
+
+/* ── Mechanical Die-Cut Paper Slot Notches (zero clip-path polygons) ── */
+.slot-notch-left,
+.slot-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 5px;
+  height: 9px;
+  transform: translateY(-50%);
+  background-color: var(--kraft-base);
+  background-image: url("/textures/kraft-board.png");
+  background-size: 256px 256px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.slot-notch-left {
+  left: -1px;
+  border-top: 1px solid rgba(86, 67, 43, 0.55);
+  border-right: 1px solid rgba(86, 67, 43, 0.55);
+  border-bottom: 1px solid rgba(86, 67, 43, 0.55);
+  box-shadow: inset 1px 1px 2px rgba(30, 21, 10, 0.34);
+}
+
+.slot-notch-right {
+  right: -1px;
+  border-top: 1px solid rgba(86, 67, 43, 0.55);
+  border-left: 1px solid rgba(86, 67, 43, 0.55);
+  border-bottom: 1px solid rgba(86, 67, 43, 0.55);
+  box-shadow: inset -1px 1px 2px rgba(30, 21, 10, 0.34);
+}
+
+.slot-notch-top {
+  position: absolute;
+  top: -1px;
+  left: 50%;
+  width: 14px;
+  height: 5px;
+  transform: translateX(-50%);
+  background-color: var(--kraft-base);
+  background-image: url("/textures/kraft-board.png");
+  background-size: 256px 256px;
+  border-left: 1px solid rgba(86, 67, 43, 0.55);
+  border-right: 1px solid rgba(86, 67, 43, 0.55);
+  border-bottom: 1px solid rgba(86, 67, 43, 0.55);
+  box-shadow: inset 0 1px 2px rgba(30, 21, 10, 0.34);
+  pointer-events: none;
+}
+
+/* Letterpress display & tabular mono */
+.type-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  line-height: 1.03;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.type-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ink-pressed {
+  text-shadow: 0 1px 0 rgba(255, 248, 234, 0.3);
+}
+
+/* Clean laboratory ledger sheet with corner crease */
+.ledger-ruled {
+  background-color: var(--pulp-bright);
+  background-image: url("/textures/pulp-paper.png");
+  background-size: 512px 512px;
+  box-shadow: var(--shadow-sheet);
+  border: 1px solid rgba(102, 85, 62, 0.48);
+}
+
+/* ── Matte Folded Cardstock Bellows (PDA Concertina Stack) ── */
+.bellows-chute {
+  perspective: 460px;
+  background-color: #9e8768;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(56, 42, 24, 0.52) 0%,
+      rgba(86, 66, 42, 0.24) 11%,
+      rgba(112, 90, 62, 0.08) 50%,
+      rgba(74, 56, 34, 0.28) 89%,
+      rgba(48, 36, 20, 0.56) 100%
+    ),
+    url("/textures/kraft-board.png");
+  background-size: auto, 256px 256px;
+  box-shadow:
+    inset 5px 8px 14px rgba(26, 18, 8, 0.52),
+    inset -4px 0 10px rgba(26, 18, 8, 0.34),
+    0 2px 0 rgba(255, 248, 232, 0.42);
+  border: 2px solid #7d6649;
+}
+
+.bellows-pleat {
+  transform-style: preserve-3d;
+  transition:
+    transform 320ms var(--ease-paper),
+    opacity 240ms var(--ease-paper);
+}
+
+/* Matte lit top face + crisp matte shaded under-crease (no glossy shine) */
+.bellows-pleat-upper {
+  background-color: #f3efe6;
+  background-image: url("/textures/pulp-paper.png");
+  background-size: 256px 256px;
+  transform-origin: bottom center;
+  transform: rotateX(16deg);
+  border-top: 1px solid rgba(255, 253, 248, 0.9);
+  border-left: 1px solid rgba(94, 78, 57, 0.42);
+  border-right: 1px solid rgba(94, 78, 57, 0.48);
+  border-bottom: 1px solid rgba(132, 114, 90, 0.5);
+  box-shadow: 0 2px 2px rgba(28, 20, 10, 0.16);
+}
+
+.bellows-pleat-lower {
+  background-color: #cfc6b5;
+  background-image: url("/textures/pulp-paper.png");
+  background-blend-mode: multiply;
+  background-size: 256px 256px;
+  transform-origin: top center;
+  transform: rotateX(-34deg);
+  border-left: 1px solid rgba(78, 63, 44, 0.5);
+  border-right: 1px solid rgba(78, 63, 44, 0.55);
+  border-bottom: 1px solid rgba(64, 50, 34, 0.58);
+  box-shadow: 0 4px 6px rgba(26, 18, 8, 0.34);
+}
+
+.bellows-pleat-active .bellows-pleat-upper {
+  background-color: var(--crimson-fold);
+  background-image: url("/textures/pulp-paper.png");
+  background-blend-mode: multiply;
+  color: var(--pulp-bright);
+  border-top: 1px solid rgba(235, 165, 158, 0.45);
+  border-left: 1px solid var(--crimson-deep);
+  border-right: 1px solid var(--crimson-deep);
+  border-bottom: 1px solid #6b1411;
+}
+
+.bellows-pleat-active .bellows-pleat-lower {
+  background-color: #741714;
+  background-image: url("/textures/pulp-paper.png");
+  background-blend-mode: multiply;
+  border-left: 1px solid #59110e;
+  border-right: 1px solid #59110e;
+  border-bottom: 1px solid #480d0b;
+}
+
+@keyframes pleatUnfold {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+.animate-pleat-enter {
+  animation: pleatUnfold 280ms var(--ease-paper) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

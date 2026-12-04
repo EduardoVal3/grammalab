@@ -280,9 +280,10 @@ interface DfaFlowViewProps {
   graph: AutomatonGraph;
   result: SimulationResult;
   stepIndex: number;
+  compact?: boolean;
 }
 
-function DfaFlowCanvas({ dfa, graph, result, stepIndex }: DfaFlowViewProps) {
+function DfaFlowCanvas({ dfa, graph, result, stepIndex, compact = false }: DfaFlowViewProps) {
   const graphKey = useMemo(
     () =>
       `${graph.nodes.map((n) => n.id).join(',')}::${graph.edges
@@ -505,7 +506,7 @@ function DfaFlowCanvas({ dfa, graph, result, stepIndex }: DfaFlowViewProps) {
           </div>
         </div>
 
-        <div className="h-[360px] w-full bg-slate-50/70">
+        <div className={`${compact ? 'h-[270px]' : 'h-[360px]'} w-full bg-slate-50/70`}>
           <ReactFlow
             nodes={nodes}
             edges={edges}

@@ -15,23 +15,19 @@ import PlaybackControls, {
   SPEED_DELAY_MS,
   type PlaybackSpeed,
 } from './PlaybackControls';
+import DiagnosticPanel from '../diagnostics/DiagnosticPanel';
+import { buildDiagnosticFromSimulation } from '../diagnostics/diagnosticHelpers';
 import {
   BUILTIN_FALLBACK_GRAMMARS,
   HALT_REASON_LABELS,
   getSuggestedInputs,
   runClientSimulation,
   toPureGrammar,
+  type SimulatorLocationState,
 } from './simulatorEngine';
 import TraceTable from './TraceTable';
 
-export interface SimulatorLocationState {
-  grammarId?: string;
-  grammar?: StoredGrammarDefinition;
-  title?: string;
-  description?: string;
-  input?: string;
-  engine?: SimulationEngine;
-}
+export type { SimulatorLocationState };
 
 const DRAFT_GRAMMAR_ID = '__constructor_draft__';
 
@@ -212,6 +208,14 @@ export default function SimulatorWorkspace() {
       effectiveEngine
     );
   }, [activeGrammar, inputValue, effectiveEngine]);
+
+  const diagnostic = useMemo(() => {
+    if (!simulation || !activeGrammar) return null;
+    return buildDiagnosticFromSimulation(
+      simulation,
+      activeGrammar.definitionJson
+    );
+  }, [simulation, activeGrammar]);
 
   const suggestedInputs = useMemo(() => {
     if (!activeGrammar) return [];
@@ -620,6 +624,19 @@ export default function SimulatorWorkspace() {
               result={simulation.result}
               startSymbol={activeGrammar.definitionJson.startSymbol}
               stepIndex={safeStepIndex}
+            />
+          )}
+
+          {/* Panel de diagnóstico formal, pila residual, contraejemplo y corrección en 1 clic */}
+          {diagnostic && activeGrammar && (
+            <DiagnosticPanel
+              diagnostic={diagnostic}
+              grammar={activeGrammar.definitionJson}
+              grammarId={activeGrammar.id}
+              grammarTitle={activeGrammar.title}
+              grammarDescription={activeGrammar.description}
+              onTryCorrection={handleInputChange}
+              onTryInput={handleInputChange}
             />
           )}
 

@@ -7,6 +7,7 @@ interface PdaVisualizerProps {
   usesCanonicalPda: boolean;
   result: SimulationResult;
   stepIndex: number;
+  compact?: boolean;
 }
 
 export default function PdaVisualizer({
@@ -14,6 +15,7 @@ export default function PdaVisualizer({
   usesCanonicalPda,
   result,
   stepIndex,
+  compact = false,
 }: PdaVisualizerProps) {
   const [showRules, setShowRules] = useState(false);
 
@@ -188,7 +190,11 @@ export default function PdaVisualizer({
       </div>
 
       {/* Unidad de control + Pila vertical animada */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div
+        className={`grid gap-4 ${
+          compact ? 'grid-cols-1 sm:grid-cols-[minmax(0,1fr)_220px]' : 'lg:grid-cols-[minmax(0,1fr)_320px]'
+        }`}
+      >
         {/* Unidad de control */}
         <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="space-y-4">

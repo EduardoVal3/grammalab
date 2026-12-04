@@ -31,6 +31,15 @@ export interface SuggestedInput {
   hint: 'valid' | 'invalid';
 }
 
+export interface SimulatorLocationState {
+  grammarId?: string;
+  grammar?: StoredGrammarDefinition;
+  title?: string;
+  description?: string;
+  input?: string;
+  engine?: SimulationEngine;
+}
+
 export type SimulatorRunOutput =
   | {
       ok: false;

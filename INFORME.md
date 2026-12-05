@@ -1,6 +1,5 @@
 # Informe Técnico — GrammaLab
 
-> **Rama analizada:** `desarrollo` (commit `bdeca50`)  
 > **Proyecto:** GrammaLab — Laboratorio Interactivo de Gramáticas Formales y Autómatas  
 > **Contexto académico:** Universidad Nacional Autónoma de Honduras (UNAH — Campus Comayagua), ISC 312 — Teoría de la Computación  
 > **Equipo:** Eduardo Valenzuela (`20231001440`), Angela Baires (`20241900129`), Angel Castillo (`20251900173`), Jenifer Padilla (`20241900042`)

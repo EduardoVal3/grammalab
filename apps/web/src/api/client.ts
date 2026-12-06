@@ -80,7 +80,7 @@ export async function apiRequest<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const { body, timeoutMs = 20_000, skipAuth = false, headers: customHeaders, ...rest } = options;
+  const { body, timeoutMs = 55_000, skipAuth = false, headers: customHeaders, ...rest } = options;
 
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);

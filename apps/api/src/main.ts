@@ -31,8 +31,8 @@ async function bootstrap(): Promise<void> {
   app.useGlobalFilters(new PrismaExceptionFilter(httpAdapter));
   app.enableShutdownHooks();
 
-  await app.listen(port);
-  Logger.log(`GrammaLab API corriendo en http://localhost:${port}/api`, 'Bootstrap');
+  await app.listen(port, '0.0.0.0');
+  Logger.log(`GrammaLab API corriendo en http://0.0.0.0:${port}/api`, 'Bootstrap');
 }
 
 void bootstrap();

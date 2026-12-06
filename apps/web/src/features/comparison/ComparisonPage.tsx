@@ -365,6 +365,7 @@ export default function ComparisonPage() {
                     </label>
                     <input
                       id="cmp-l1-input"
+                      name="l1Input"
                       type="text"
                       value={l1Input}
                       onChange={(e) => setL1Input(e.target.value)}
@@ -550,7 +551,7 @@ export default function ComparisonPage() {
               {/* L1 Step Description, Independent Controls & Rejection Diagnostic */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kraft-rule)] pt-3">
-                  <p className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
+                  <p aria-live="polite" className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
                     {formatFormalText(l1Current?.description || 'Estado inicial q₀.')}
                   </p>
                   {!syncMode && (
@@ -631,6 +632,7 @@ export default function ComparisonPage() {
                     </label>
                     <input
                       id="cmp-l2-input"
+                      name="l2Input"
                       type="text"
                       value={l2Input}
                       onChange={(e) => setL2Input(e.target.value)}
@@ -705,12 +707,14 @@ export default function ComparisonPage() {
                     >
                       {visibleStack.length === 0 ? (
                         <div className="flex h-full flex-col items-center justify-center text-center">
-                          <span className="type-mono text-lg font-bold text-[var(--ink-charcoal)]">
-                            ⊥
-                          </span>
-                          <span className="mt-0.5 text-xs font-semibold text-[var(--ink-charcoal)]">
-                            Pila vacía
-                          </span>
+                          <div className="rounded-[1px] border border-[var(--kraft-seam)]/60 bg-[var(--pulp-base)]/95 px-3 py-1.5 shadow-[var(--shadow-tab)]">
+                            <span className="type-mono block text-lg font-bold text-[var(--ink-charcoal)]">
+                              ⊥
+                            </span>
+                            <span className="mt-0.5 block text-xs font-semibold text-[var(--ink-charcoal)]">
+                              Pila vacía
+                            </span>
+                          </div>
                         </div>
                       ) : (
                         <div className="flex w-full flex-col gap-0.5">
@@ -739,6 +743,11 @@ export default function ComparisonPage() {
                               </div>
                             );
                           })}
+                          {visibleStack.length > 5 && (
+                            <div className="type-mono rounded-[1px] bg-[var(--pulp-base)]/90 py-0.5 text-center text-xs font-bold text-[var(--ink-charcoal)]">
+                              +{visibleStack.length - 5} debajo
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -783,7 +792,7 @@ export default function ComparisonPage() {
               {/* L2 Step Description, Independent Controls & Rejection Diagnostic */}
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--kraft-rule)] pt-3">
-                  <p className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
+                  <p aria-live="polite" className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
                     {formatFormalText(l2Current?.description || 'Pila inicial lista.')}
                   </p>
                   {!syncMode && (
@@ -866,6 +875,7 @@ export default function ComparisonPage() {
                     onPointerMove={handlePointerMove}
                     onPointerUp={handlePointerUp}
                     onPointerCancel={handlePointerUp}
+                    onLostPointerCapture={handlePointerUp}
                     onKeyDown={handleSliderKeyDown}
                     className="relative flex h-12 flex-1 cursor-grab select-none items-center touch-none active:cursor-grabbing"
                   >
@@ -939,7 +949,8 @@ export default function ComparisonPage() {
                         key={opt.label}
                         type="button"
                         onClick={() => setSpeedMs(opt.ms)}
-                        className={`type-mono cursor-pointer rounded-[1px] px-1.5 py-0.5 text-xs font-bold ${
+                        aria-label={`Velocidad ${opt.label}`}
+                        className={`type-mono min-h-[28px] min-w-[32px] cursor-pointer rounded-[1px] px-1.5 py-0.5 text-xs font-bold ${
                           speedMs === opt.ms
                             ? 'bg-[var(--ink-charcoal)] text-[var(--pulp-bright)]'
                             : 'text-[var(--ink-muted)] hover:bg-[var(--pulp-shaded)]'
@@ -1002,13 +1013,24 @@ export default function ComparisonPage() {
                   return (
                     <tr
                       key={row.step}
+                      tabIndex={0}
+                      aria-current={isCurrentRow ? 'step' : undefined}
                       onClick={() => {
                         setIsPlaying(false);
                         setSyncStep(Math.min(row.step, syncMax));
                         setL1Step(Math.min(row.step, l1Max));
                         setL2Step(Math.min(row.step, l2Max));
                       }}
-                      className={`cursor-pointer transition-colors ${
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setIsPlaying(false);
+                          setSyncStep(Math.min(row.step, syncMax));
+                          setL1Step(Math.min(row.step, l1Max));
+                          setL2Step(Math.min(row.step, l2Max));
+                        }
+                      }}
+                      className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--crimson-fold)] ${
                         isCurrentRow
                           ? 'bg-[var(--crimson-tint)]/70 font-bold text-[var(--ink-charcoal)]'
                           : 'hover:bg-[var(--pulp-shaded)]/65'

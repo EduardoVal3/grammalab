@@ -165,6 +165,19 @@ export default function ConstructorPage() {
 
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [pendingAction, setPendingAction] = useState<
+    | { kind: 'select'; record: GrammarRecord }
+    | { kind: 'new' }
+    | null
+  >(null);
+  const [baselineSignature, setBaselineSignature] = useState<string>(() =>
+    JSON.stringify({
+      title: incomingDraft?.title ?? initialRecord?.title ?? OFFICIAL_GRAMMAR_RECORDS[0].title,
+      description: incomingDraft?.description ?? initialRecord?.description ?? '',
+      isPublic: initialRecord?.isPublic ?? false,
+      grammar: initialGrammar,
+    }),
+  );
   const [feedback, setFeedback] = useState<{
     tone: 'success' | 'error' | 'info';
     text: string;
@@ -183,6 +196,20 @@ export default function ConstructorPage() {
     setTerminalsRaw(record.definitionJson.terminals.join(', '));
     setStartSymbol(record.definitionJson.startSymbol);
     setGuidedRows(productionsToGuidedRows(record.definitionJson.productions));
+    setBaselineSignature(
+      JSON.stringify({
+        title: record.title,
+        description: record.description ?? '',
+        isPublic: record.isPublic,
+        grammar: {
+          nonTerminals: record.definitionJson.nonTerminals,
+          terminals: record.definitionJson.terminals,
+          startSymbol: record.definitionJson.startSymbol,
+          productions: record.definitionJson.productions,
+        },
+      }),
+    );
+    setPendingAction(null);
     setConfirmDelete(false);
     setFeedback(null);
   }, []);
@@ -269,6 +296,17 @@ export default function ConstructorPage() {
   const canSaveValid =
     validation.isValid && syntaxErrors.length === 0 && title.trim().length > 0;
 
+  const isDirty = useMemo(() => {
+    if (isLocked) return false;
+    const currentSig = JSON.stringify({
+      title,
+      description,
+      isPublic,
+      grammar: activeGrammar,
+    });
+    return currentSig !== baselineSignature;
+  }, [isLocked, title, description, isPublic, activeGrammar, baselineSignature]);
+
   function handleSwitchEditorTab(nextTab: EditorTab) {
     if (nextTab === editorTab) return;
     if (nextTab === 'guided') {
@@ -282,7 +320,16 @@ export default function ConstructorPage() {
     setEditorTab(nextTab);
   }
 
-  function handleNewGrammar() {
+  function applyNewDraft() {
+    const freshGrammar: Grammar = {
+      nonTerminals: ['S'],
+      terminals: ['a', 'b'],
+      startSymbol: 'S',
+      productions: [
+        { left: 'S', right: ['a', 'S'] },
+        { left: 'S', right: ['b'] },
+      ],
+    };
     setSelectedRecord(null);
     setTitle('Nueva gramática');
     setDescription('');
@@ -295,11 +342,37 @@ export default function ConstructorPage() {
       { id: makeRowId(), left: 'S', rightText: 'a S' },
       { id: makeRowId(), left: 'S', rightText: 'b' },
     ]);
+    setBaselineSignature(
+      JSON.stringify({
+        title: 'Nueva gramática',
+        description: '',
+        isPublic: false,
+        grammar: freshGrammar,
+      }),
+    );
+    setPendingAction(null);
     setConfirmDelete(false);
     setFeedback({
       tone: 'info',
       text: 'Borrador nuevo listo. Edita las producciones y valida en tiempo real.',
     });
+  }
+
+  function handleRequestSelectGrammar(record: GrammarRecord) {
+    if (selectedRecord?.id === record.id) return;
+    if (isDirty) {
+      setPendingAction({ kind: 'select', record });
+      return;
+    }
+    loadRecordIntoEditor(record);
+  }
+
+  function handleNewGrammar() {
+    if (isDirty) {
+      setPendingAction({ kind: 'new' });
+      return;
+    }
+    applyNewDraft();
   }
 
   function handleForkSelected() {
@@ -537,8 +610,11 @@ export default function ConstructorPage() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileInputRef}
+            id="grammar-import-file"
+            name="grammarImportFile"
             type="file"
             accept=".json,application/json"
+            aria-label="Importar archivo de gramática en formato JSON"
             onChange={handleImportFile}
             className="hidden"
           />
@@ -575,7 +651,7 @@ export default function ConstructorPage() {
           onSearchChange={setSearch}
           onOriginFilterChange={setOriginFilter}
           onTypeFilterChange={setTypeFilter}
-          onSelectGrammar={loadRecordIntoEditor}
+          onSelectGrammar={handleRequestSelectGrammar}
           onNewGrammar={handleNewGrammar}
           onRetryFetch={loadLibrary}
         />
@@ -624,8 +700,41 @@ export default function ConstructorPage() {
             )}
           </div>
 
+          {pendingAction && (
+            <div
+              role="alert"
+              className="mt-3 flex flex-wrap items-center justify-between gap-2 border-y border-[var(--crimson-fold)]/55 bg-[var(--crimson-tint)] px-3.5 py-2.5 text-xs text-[var(--crimson-deep)]"
+            >
+              <span className="font-semibold">
+                Tienes cambios sin guardar en el borrador actual. ¿Deseas descartarlos?
+              </span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (pendingAction.kind === 'select') {
+                      loadRecordIntoEditor(pendingAction.record);
+                    } else {
+                      applyNewDraft();
+                    }
+                  }}
+                  className="cursor-pointer font-bold underline hover:text-[var(--ink-charcoal)]"
+                >
+                  Descartar y continuar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingAction(null)}
+                  className="cursor-pointer font-bold text-[var(--ink-charcoal)] hover:underline"
+                >
+                  Seguir editando
+                </button>
+              </div>
+            </div>
+          )}
+
           {isLocked && (
-            <p className="mt-3 rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-shaded)] px-3.5 py-2 text-xs font-medium text-[var(--ink-charcoal)]">
+            <p className="mt-3 border-y border-[var(--kraft-rule)] bg-[var(--pulp-shaded)]/60 px-3 py-2 text-xs font-medium text-[var(--ink-charcoal)]">
               {isReadOnlyTemplate
                 ? 'Las plantillas oficiales son de solo lectura para conservar su referencia. Pulsa «Crear copia editable» si deseas experimentar con cambios.'
                 : 'Esta gramática pertenece a otro estudiante. Crea una copia editable para modificarla.'}
@@ -658,6 +767,7 @@ export default function ConstructorPage() {
               </label>
               <input
                 id="grammar-title"
+                name="title"
                 type="text"
                 value={title}
                 disabled={isLocked}
@@ -676,6 +786,7 @@ export default function ConstructorPage() {
               </label>
               <input
                 id="grammar-desc"
+                name="description"
                 type="text"
                 value={description}
                 disabled={isLocked}
@@ -752,6 +863,7 @@ export default function ConstructorPage() {
               <textarea
                 ref={textareaRef}
                 id="grammar-rules-textarea"
+                name="productionsText"
                 rows={7}
                 value={textRules}
                 disabled={isLocked}
@@ -760,6 +872,9 @@ export default function ConstructorPage() {
                 placeholder={'S -> aSb | ε'}
                 className="type-mono mt-2 w-full rounded-[1px] border border-[var(--kraft-seam)]/60 bg-[var(--pulp-bright)] p-3.5 text-sm leading-relaxed text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] disabled:opacity-80"
               />
+              <p className="mt-1.5 mb-0 text-xs text-[var(--ink-muted)]">
+                Separa símbolos compuestos con espacios si tienen más de un carácter (ej. <span className="type-mono">id + id</span>).
+              </p>
 
               {/* Live Inferred Tuple Summary */}
               <div className="mt-3 grid grid-cols-1 gap-2 border-t border-[var(--kraft-rule)] pt-3 text-xs sm:grid-cols-3">
@@ -799,6 +914,7 @@ export default function ConstructorPage() {
                   </label>
                   <input
                     id="guided-v"
+                    name="nonTerminals"
                     type="text"
                     value={nonTerminalsRaw}
                     disabled={isLocked}
@@ -816,6 +932,7 @@ export default function ConstructorPage() {
                   </label>
                   <input
                     id="guided-sigma"
+                    name="terminals"
                     type="text"
                     value={terminalsRaw}
                     disabled={isLocked}
@@ -833,6 +950,7 @@ export default function ConstructorPage() {
                   </label>
                   <select
                     id="guided-start"
+                    name="startSymbol"
                     value={startSymbol}
                     disabled={isLocked}
                     onChange={(e) => setStartSymbol(e.target.value)}
@@ -950,19 +1068,19 @@ export default function ConstructorPage() {
 
           {/* Live Validation & Structural Classification Readout */}
           <div className="mt-6 border-t border-[var(--kraft-rule)] pt-4">
-            <h3 className="text-sm font-bold text-[var(--ink-charcoal)]">
+            <h2 className="text-sm font-bold text-[var(--ink-charcoal)]">
               Análisis formal en tiempo real
-            </h3>
+            </h2>
 
             {syntaxErrors.length === 0 && validation.errors.length === 0 ? (
               <div className="mt-2 space-y-2 text-xs leading-relaxed text-[var(--ink-muted)]">
                 {validation.chomskyType === 'REGULAR' ? (
-                  <p className="m-0 font-medium text-[var(--forest-accept)]">
+                  <p className="m-0 text-pretty font-medium text-[var(--forest-accept)]">
                     Gramática válida y regular ({validation.regularLinearity === 'LEFT_LINEAR' ? 'lineal izquierda' : 'lineal derecha'}). Puede convertirse directamente a un autómata finito determinista (AFD).
                   </p>
                 ) : (
                   <div>
-                    <p className="m-0 font-medium text-[var(--ink-charcoal)]">
+                    <p className="m-0 text-pretty font-medium text-[var(--ink-charcoal)]">
                       Gramática válida libre de contexto (Tipo 2). Las siguientes reglas superan la forma regular:
                     </p>
                     {validation.nonRegularProductions.length > 0 && (
@@ -981,7 +1099,7 @@ export default function ConstructorPage() {
                 )}
 
                 {validation.warnings.length > 0 && (
-                  <div className="rounded-[1px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-shaded)] px-3 py-2 text-xs text-[var(--ink-charcoal)]">
+                  <div className="border-t border-[var(--kraft-rule)] pt-2 text-xs text-[var(--ink-charcoal)]">
                     <strong className="block font-bold">Advertencias estructurales:</strong>
                     <ul className="mt-1 space-y-0.5 pl-4 list-disc">
                       {validation.warnings.map((w, i) => (
@@ -1006,10 +1124,22 @@ export default function ConstructorPage() {
           {/* Persistence & Simulator Action Footer */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--kraft-rule)] pt-5">
             <div className="flex flex-wrap items-center gap-3">
-              {!isLocked && (
+              {isLocked ? (
+                <PaperButton variant="secondary" onClick={handleForkSelected}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <CopyFoldIcon className="h-3.5 w-3.5" />
+                    <span>Crear copia editable</span>
+                  </span>
+                </PaperButton>
+              ) : (
                 <>
-                  <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-charcoal)]">
+                  <label
+                    htmlFor="grammar-is-public"
+                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[var(--ink-charcoal)]"
+                  >
                     <input
+                      id="grammar-is-public"
+                      name="isPublic"
                       type="checkbox"
                       checked={isPublic}
                       onChange={(e) => setIsPublic(e.target.checked)}

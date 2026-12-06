@@ -167,12 +167,12 @@ function RichTutorText({ text }: { text: string }) {
       {blocks.map((block, bIdx) => {
         if (block.kind === 'heading') {
           return (
-            <h4
+            <h3
               key={bIdx}
               className="mt-3 mb-1 text-sm font-bold leading-snug text-[var(--ink-charcoal)] first:mt-0"
             >
               {renderInlineFormatting(block.text)}
-            </h4>
+            </h3>
           );
         }
 
@@ -244,6 +244,8 @@ export default function TutorDrawerPanel({
   const lastExplainSeqRef = useRef(0);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const prevChatLengthRef = useRef(0);
 
   const currentState = stateByExercise[exercise.id] ?? createEmptyTutorState();
@@ -276,14 +278,49 @@ export default function TutorDrawerPanel({
     el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
   }, [chatInput]);
 
-  // Cerrar gaveta móvil con tecla Escape
+  // Cerrar gaveta móvil con tecla Escape y mantener trampa de foco
   useEffect(() => {
     if (!mobileOpen) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    const container = drawerRef.current;
+
+    const frame = window.requestAnimationFrame(() => {
+      if (!container) return;
+      const focusables = container.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      (focusables[0] ?? container).focus();
+    });
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onCloseMobile();
+      if (event.key === 'Escape') {
+        onCloseMobile();
+        return;
+      }
+      if (event.key === 'Tab' && container) {
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [mobileOpen, onCloseMobile]);
 
   const effectiveInput = useMemo(() => {
@@ -655,7 +692,11 @@ export default function TutorDrawerPanel({
             })}
           </div>
 
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-base)] p-3.5">
+          <div
+            role="tabpanel"
+            aria-live="polite"
+            className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-[var(--kraft-rule)] pt-3"
+          >
             {loadingHint ? (
               <LoadingPaperBars />
             ) : activeHintText ? (
@@ -701,7 +742,11 @@ export default function TutorDrawerPanel({
             </button>
           </div>
 
-          <div className="mt-3 min-h-0 flex-1 overflow-y-auto rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-base)] p-3.5">
+          <div
+            role="tabpanel"
+            aria-live="polite"
+            className="mt-3 min-h-0 flex-1 overflow-y-auto border-t border-[var(--kraft-rule)] pt-3"
+          >
             {loadingExplain ? (
               <LoadingPaperBars />
             ) : currentState.explanation ? (
@@ -727,14 +772,15 @@ export default function TutorDrawerPanel({
       )}
 
       {activeTab === 'chat' && (
-        <div className="mt-3 flex min-h-0 flex-1 flex-col">
+        <div role="tabpanel" className="mt-3 flex min-h-0 flex-1 flex-col">
           {/* Stream scrollable con altura acotada */}
           <div
             ref={chatScrollRef}
-            className="min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1"
+            aria-live="polite"
+            className="min-h-0 flex-1 space-y-2.5 overflow-y-auto border-t border-[var(--kraft-rule)] pt-3 pr-1"
           >
             {currentState.chatTurns.length === 0 ? (
-              <div className="space-y-3 rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-base)] p-3.5">
+              <div className="space-y-3">
                 <p className="m-0 text-xs leading-relaxed text-[var(--ink-muted)]">
                   Pregunta cualquier duda sobre las reglas de esta gramática o sobre cómo evalúa el
                   autómata.
@@ -798,6 +844,7 @@ export default function TutorDrawerPanel({
               <textarea
                 ref={composerRef}
                 id="tutor-chat-input"
+                name="tutorMessage"
                 rows={1}
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
@@ -845,16 +892,18 @@ export default function TutorDrawerPanel({
       {/* Mobile / Tablet Full-Height Slide-Over Paper Drawer (sin backdrop-blur) */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 flex justify-end bg-[#201d19]/55 lg:hidden"
+          className="fixed inset-0 z-40 flex justify-end bg-[var(--ink-charcoal)]/55 lg:hidden"
           onClick={(e) => {
             if (e.target === e.currentTarget) onCloseMobile();
           }}
         >
           <aside
+            ref={drawerRef}
+            tabIndex={-1}
             role="dialog"
             aria-modal="true"
             aria-label="Tutor pedagógico"
-            className="ledger-ruled flex h-[100dvh] w-full flex-col overflow-hidden p-4 shadow-[var(--shadow-sheet)] sm:max-w-[440px] sm:p-5"
+            className="ledger-ruled flex h-[100dvh] w-full flex-col overflow-hidden p-4 shadow-[var(--shadow-sheet)] outline-none sm:max-w-[440px] sm:p-5"
           >
             {panelBody(true)}
           </aside>

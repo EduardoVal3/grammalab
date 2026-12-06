@@ -508,8 +508,8 @@ export default function ExercisesPage() {
                   aria-pressed={active}
                   className={`cursor-pointer px-3 py-1.5 text-xs font-bold transition ${
                     active
-                      ? 'surface-crimson text-[var(--pulp-bright)]'
-                      : 'text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
+                      ? 'bg-[var(--pulp-bright)] text-[var(--ink-charcoal)] shadow-[0_1px_2px_rgba(30,21,10,0.2)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-charcoal)]'
                   }`}
                 >
                   {opt.label}
@@ -541,8 +541,8 @@ export default function ExercisesPage() {
                   aria-pressed={active}
                   className={`cursor-pointer px-3 py-1.5 text-xs font-bold transition ${
                     active
-                      ? 'bg-[var(--ink-charcoal)] text-[var(--pulp-bright)]'
-                      : 'text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
+                      ? 'bg-[var(--pulp-bright)] text-[var(--ink-charcoal)] shadow-[0_1px_2px_rgba(30,21,10,0.2)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-charcoal)]'
                   }`}
                 >
                   {opt.label}
@@ -581,6 +581,7 @@ export default function ExercisesPage() {
               </label>
               <select
                 id="gen-mode-select"
+                name="genMode"
                 value={genMode}
                 onChange={(e) => setGenMode(e.target.value as ExerciseMode)}
                 className="mt-1 w-full rounded-[1px] border border-[var(--kraft-seam)]/65 bg-[var(--pulp-bright)] px-3 py-2 text-xs font-semibold text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)]"
@@ -600,6 +601,7 @@ export default function ExercisesPage() {
               </label>
               <select
                 id="gen-difficulty-select"
+                name="genDifficulty"
                 value={genDifficulty}
                 onChange={(e) => setGenDifficulty(e.target.value as ExerciseDifficulty)}
                 className="mt-1 w-full rounded-[1px] border border-[var(--kraft-seam)]/65 bg-[var(--pulp-bright)] px-3 py-2 text-xs font-semibold text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)]"
@@ -619,6 +621,7 @@ export default function ExercisesPage() {
               </label>
               <select
                 id="gen-grammar-select"
+                name="genGrammarId"
                 value={genGrammarId}
                 onChange={(e) => setGenGrammarId(e.target.value)}
                 className="mt-1 w-full rounded-[1px] border border-[var(--kraft-seam)]/65 bg-[var(--pulp-bright)] px-3 py-2 text-xs font-semibold text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)]"
@@ -643,38 +646,32 @@ export default function ExercisesPage() {
         </section>
       )}
 
-      {/* Exercise Index Strip */}
+      {/* Compact Exercise Selector & Relative Navigation */}
       {exercises.length > 0 && (
         <div
-          className="mt-4 flex flex-wrap items-center justify-between gap-2"
-          aria-label="Lista de ejercicios disponibles"
+          className="mt-4 flex flex-wrap items-center justify-between gap-2.5"
+          aria-label="Navegación entre ejercicios disponibles"
         >
-          <div className="flex flex-wrap items-center gap-1.5">
-            {exercises.map((ex, idx) => {
-              const isSelected = activeExercise?.id === ex.id;
-              const isSolved = completedSet.has(ex.id);
-              return (
-                <button
-                  key={ex.id}
-                  type="button"
-                  onClick={() => setSelectedId(ex.id)}
-                  aria-current={isSelected ? 'true' : undefined}
-                  className={`type-mono inline-flex cursor-pointer items-center gap-1.5 rounded-[1px] border px-2.5 py-1 text-xs font-bold transition ${
-                    isSelected
-                      ? 'border-[var(--crimson-deep)] bg-[var(--crimson-fold)] text-[var(--pulp-bright)] shadow-[var(--shadow-tab)]'
-                      : isSolved
-                        ? 'border-[var(--forest-accept)]/55 bg-[var(--forest-tint)] text-[var(--forest-accept)] hover:brightness-95'
-                        : 'border-[var(--kraft-seam)]/55 bg-[var(--pulp-base)] text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
-                  }`}
-                >
-                  <span>#{idx + 1}</span>
-                  <span className="font-sans text-xs font-semibold">
-                    {MODE_LABELS[ex.mode].slice(0, 4)}.
-                  </span>
-                  {isSolved && <CheckSealIcon className="h-3 w-3" />}
-                </button>
-              );
-            })}
+          <div className="flex min-w-0 flex-1 items-center gap-2 sm:max-w-[460px]">
+            <label htmlFor="exercise-picker" className="sr-only">
+              Seleccionar ejercicio activo
+            </label>
+            <select
+              id="exercise-picker"
+              name="exercisePicker"
+              value={activeExercise?.id ?? ''}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="w-full rounded-[1px] border border-[var(--kraft-seam)]/60 bg-[var(--pulp-bright)] px-3 py-2 text-xs font-bold text-[var(--ink-charcoal)] shadow-[var(--shadow-tab)]"
+            >
+              {exercises.map((ex, idx) => {
+                const isSolved = completedSet.has(ex.id);
+                return (
+                  <option key={ex.id} value={ex.id}>
+                    {`Ejercicio ${idx + 1} de ${exercises.length} · ${MODE_LABELS[ex.mode]} (${DIFFICULTY_LABELS[ex.difficulty]})${isSolved ? ' ✓' : ''}`}
+                  </option>
+                );
+              })}
+            </select>
           </div>
 
           {exercises.length > 1 && (
@@ -682,14 +679,14 @@ export default function ExercisesPage() {
               <button
                 type="button"
                 onClick={() => goRelative(-1)}
-                className="surface-pulp-tab cursor-pointer rounded-[1px] px-2.5 py-1 text-xs font-bold text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
+                className="surface-pulp-tab min-h-[32px] cursor-pointer rounded-[1px] px-3 py-1.5 text-xs font-bold text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
               >
                 Anterior
               </button>
               <button
                 type="button"
                 onClick={() => goRelative(1)}
-                className="surface-pulp-tab cursor-pointer rounded-[1px] px-2.5 py-1 text-xs font-bold text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
+                className="surface-pulp-tab min-h-[32px] cursor-pointer rounded-[1px] px-3 py-1.5 text-xs font-bold text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
               >
                 Siguiente
               </button>
@@ -771,12 +768,12 @@ export default function ExercisesPage() {
             </div>
 
             {/* Exercise Prompt */}
-            <h2 className="mt-4 text-lg font-bold leading-snug text-[var(--ink-charcoal)] sm:text-xl">
+            <h2 className="mt-4 text-balance text-lg font-bold leading-snug text-[var(--ink-charcoal)] sm:text-xl">
               {activeExercise.prompt}
             </h2>
 
             {/* Flat Bright Pulp Grammar Specification Block (respects CLASSIFICATION anti-spoiler) */}
-            <div className="mt-4 rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-bright)] p-4">
+            <div className="mt-4 border-y border-[var(--kraft-rule)] bg-[var(--pulp-bright)]/75 px-3 py-3.5 sm:px-4">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--kraft-rule)] pb-2.5">
                 <span className="text-sm font-bold text-[var(--ink-charcoal)]">
                   {displayedGrammarTitle}
@@ -1078,6 +1075,7 @@ export default function ExercisesPage() {
                     </div>
                     <input
                       id="correction-answer-input"
+                      name="correctedInput"
                       type="text"
                       value={correctionInput}
                       onChange={(e) => setCorrectionInput(e.target.value)}
@@ -1100,6 +1098,14 @@ export default function ExercisesPage() {
                 >
                   {evaluating ? 'Evaluando…' : 'Evaluar respuesta'}
                 </PaperButton>
+
+                {!canSubmitAnswer && !evaluating && !evaluation && (
+                  <span className="text-xs font-medium text-[var(--ink-muted)]">
+                    {activeExercise.mode === 'CORRECTION'
+                      ? 'Escribe una cadena corregida para evaluar'
+                      : 'Selecciona una opción para evaluar'}
+                  </span>
+                )}
 
                 {evaluation && (
                   <PaperButton variant="secondary" onClick={resetAttempt}>
@@ -1166,7 +1172,7 @@ export default function ExercisesPage() {
 
                 {/* Reuse DiagnosticSheet for MEMBERSHIP (single/primary failure) and CORRECTION */}
                 {diagnosticForSheet && (
-                  <div className="rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-bright)] p-4">
+                  <div className="border-t border-[var(--kraft-rule)] pt-4">
                     <DiagnosticSheet
                       diagnostic={diagnosticForSheet}
                       onOpenInSimulator={(corrected) => openInSimulator(corrected)}
@@ -1178,7 +1184,7 @@ export default function ExercisesPage() {
                 {!diagnosticForSheet &&
                   evaluation.diagnostic.details &&
                   evaluation.diagnostic.details.length > 0 && (
-                    <ul className="m-0 list-disc space-y-1.5 rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-bright)] py-3 pr-4 pl-7 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    <ul className="m-0 list-disc space-y-1.5 border-t border-[var(--kraft-rule)] pt-3 pl-6 text-xs leading-relaxed text-[var(--ink-muted)]">
                       {evaluation.diagnostic.details.map((detail, idx) => (
                         <li key={idx}>{formatFormalNotation(detail)}</li>
                       ))}

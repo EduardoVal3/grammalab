@@ -195,9 +195,9 @@ export default function PaperAutomatonStage({
           {/* Left Bay: L1 AFD Cut-Paper Linkage */}
           <div className="relative flex flex-col justify-between px-5 pb-5 pt-7 sm:px-6">
             {/* Live L1 Tape + Verdict */}
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div
-                className="flex items-center gap-1"
+                className="flex flex-wrap items-center gap-1"
                 aria-label={`Cinta de entrada L1: ${l1Input || 'ε'}`}
               >
                 {(l1Sim.input.length > 0 ? l1Sim.input : ['ε']).map((char, idx) => {
@@ -221,22 +221,27 @@ export default function PaperAutomatonStage({
                 })}
               </div>
 
-              {l1Finished && (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-[1px] border px-2.5 py-1 text-xs font-bold ${
-                    l1Sim.accepted
+              <span
+                className={`inline-flex items-center gap-1 rounded-[1px] border px-2.5 py-1 text-xs font-bold ${
+                  !l1Finished
+                    ? 'border-[var(--kraft-seam)]/50 bg-[var(--pulp-shaded)] text-[var(--ink-charcoal)]'
+                    : l1Sim.accepted
                       ? 'border-[var(--forest-accept)]/55 bg-[var(--forest-tint)] text-[var(--forest-accept)]'
                       : 'border-[var(--crimson-fold)]/60 bg-[var(--crimson-tint)] text-[var(--crimson-deep)]'
-                  }`}
-                >
-                  {l1Sim.accepted ? (
+                }`}
+              >
+                {l1Finished &&
+                  (l1Sim.accepted ? (
                     <CheckSealIcon className="h-3.5 w-3.5" />
                   ) : (
                     <AlertPinIcon className="h-3.5 w-3.5" />
-                  )}
-                  {l1Sim.accepted ? 'Aceptada' : 'Rechazada'}
-                </span>
-              )}
+                  ))}
+                {!l1Finished
+                  ? `Paso ${l1StepIndex} / ${l1Sim.steps.length - 1}`
+                  : l1Sim.accepted
+                    ? 'Aceptada'
+                    : 'Rechazada'}
+              </span>
             </div>
 
             {/* Cut-Paper 3-State Linkage Diagram */}
@@ -306,7 +311,7 @@ export default function PaperAutomatonStage({
                               x="32"
                               y="14"
                               textAnchor="middle"
-                              className="type-mono fill-[var(--ink-charcoal)] text-[13px] font-bold"
+                              className="type-mono fill-[var(--ink-charcoal)] text-xs font-bold"
                             >
                               {index === 0 ? 'b' : 'a'}
                             </text>
@@ -368,7 +373,10 @@ export default function PaperAutomatonStage({
               </div>
             </div>
 
-            <p className="type-mono m-0 truncate text-xs font-semibold text-[var(--ink-charcoal)]">
+            <p
+              aria-live="polite"
+              className="type-mono m-0 truncate text-xs font-semibold text-[var(--ink-charcoal)]"
+            >
               {formatFormalText(
                 l1Current?.description || 'Estado inicial q₀ listo para leer.',
               )}
@@ -384,7 +392,7 @@ export default function PaperAutomatonStage({
             {/* Live L2 Tape */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
-                className="flex items-center gap-1"
+                className="flex flex-wrap items-center gap-1"
                 aria-label={`Cinta de entrada L2: ${l2Input || 'ε'}`}
               >
                 {(l2Sim.input.length > 0 ? l2Sim.input : ['ε']).map((char, idx) => {
@@ -408,17 +416,21 @@ export default function PaperAutomatonStage({
                 })}
               </div>
 
-              {l2Finished && (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-[1px] border px-2 py-0.5 text-xs font-bold ${
-                    l2Sim.accepted
+              <span
+                className={`inline-flex items-center gap-1 rounded-[1px] border px-2 py-0.5 text-xs font-bold ${
+                  !l2Finished
+                    ? 'border-[var(--kraft-seam)]/50 bg-[var(--pulp-shaded)] text-[var(--ink-charcoal)]'
+                    : l2Sim.accepted
                       ? 'border-[var(--forest-accept)]/55 bg-[var(--forest-tint)] text-[var(--forest-accept)]'
                       : 'border-[var(--crimson-fold)]/60 bg-[var(--crimson-tint)] text-[var(--crimson-deep)]'
-                  }`}
-                >
-                  {l2Sim.accepted ? 'Vaciada' : 'Pendiente'}
-                </span>
-              )}
+                }`}
+              >
+                {!l2Finished
+                  ? `Paso ${l2StepIndex} / ${l2Sim.steps.length - 1}`
+                  : l2Sim.accepted
+                    ? 'Vaciada'
+                    : 'Pendiente'}
+              </span>
             </div>
 
             {/* Protruding Kraft Chute Walls + Matte Concertina Stack */}
@@ -435,12 +447,14 @@ export default function PaperAutomatonStage({
                 >
                   {visibleStack.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center text-center">
-                      <span className="type-mono text-lg font-bold text-[var(--ink-charcoal)]">
-                        ⊥
-                      </span>
-                      <span className="mt-0.5 text-xs font-semibold text-[var(--ink-charcoal)]">
-                        Pila vacía
-                      </span>
+                      <div className="rounded-[1px] border border-[var(--kraft-seam)]/60 bg-[var(--pulp-base)]/95 px-3 py-1.5 shadow-[var(--shadow-tab)]">
+                        <span className="type-mono block text-lg font-bold text-[var(--ink-charcoal)]">
+                          ⊥
+                        </span>
+                        <span className="mt-0.5 block text-xs font-semibold text-[var(--ink-charcoal)]">
+                          Pila vacía
+                        </span>
+                      </div>
                     </div>
                   ) : (
                     <div className="flex w-full flex-col gap-0.5">
@@ -469,6 +483,11 @@ export default function PaperAutomatonStage({
                           </div>
                         );
                       })}
+                      {visibleStack.length > 5 && (
+                        <div className="type-mono rounded-[1px] bg-[var(--pulp-base)]/90 py-0.5 text-center text-xs font-bold text-[var(--ink-charcoal)]">
+                          +{visibleStack.length - 5} debajo
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
@@ -503,6 +522,7 @@ export default function PaperAutomatonStage({
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
+                onLostPointerCapture={handlePointerUp}
                 onKeyDown={handleSliderKeyDown}
                 className="relative flex h-12 flex-1 cursor-grab select-none items-center touch-none active:cursor-grabbing"
               >
@@ -529,7 +549,7 @@ export default function PaperAutomatonStage({
             </div>
 
             {/* Die-Cut Slotted Paper Step Controls */}
-            <div className="surface-pulp-tab relative flex shrink-0 items-center justify-between gap-1 rounded-[1px] px-3 py-1.5 sm:justify-start">
+            <div className="surface-pulp-tab relative flex shrink-0 flex-wrap items-center justify-center gap-1 rounded-[1px] px-3 py-1.5 sm:justify-start">
               <DieCutSideNotches />
 
               <button
@@ -563,7 +583,8 @@ export default function PaperAutomatonStage({
                         setIsPlaying(false);
                         setCurrentStep(stepNum);
                       }}
-                      className={`type-mono cursor-pointer rounded-[1px] px-1.5 py-0.5 text-xs font-bold transition ${
+                      aria-label={`Ir al paso ${stepNum}`}
+                      className={`type-mono min-h-[28px] min-w-[22px] cursor-pointer rounded-[1px] px-1 py-0.5 text-xs font-bold transition sm:min-w-[26px] sm:px-1.5 ${
                         active
                           ? 'bg-[var(--crimson-fold)] text-[var(--pulp-bright)]'
                           : 'text-[var(--ink-charcoal)] hover:bg-[var(--pulp-shaded)]'

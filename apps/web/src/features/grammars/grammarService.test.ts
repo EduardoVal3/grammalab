@@ -48,6 +48,36 @@ describe('Grammar constructor helpers & official templates', () => {
 
     expect(() => parseImportedGrammarJson('{invalido')).toThrow(/JSON válido/);
     expect(() => parseImportedGrammarJson('{"title":"x"}')).toThrow(/campos obligatorios/);
+    expect(() => parseImportedGrammarJson(' '.repeat(260_000))).toThrow(/tamaño máximo/);
+    expect(() =>
+      parseImportedGrammarJson(
+        JSON.stringify({
+          title: 'x'.repeat(200),
+          description: 'd'.repeat(700),
+          grammar: {
+            nonTerminals: Array.from({ length: 65 }, (_, i) => `N${i}`),
+            terminals: ['a'],
+            startSymbol: 'N0',
+            productions: [{ left: 'N0', right: ['a'] }],
+          },
+        }),
+      ),
+    ).toThrow(/límite permitido/);
+
+    const truncated = parseImportedGrammarJson(
+      JSON.stringify({
+        title: 'T'.repeat(160),
+        description: 'D'.repeat(700),
+        grammar: {
+          nonTerminals: ['S'],
+          terminals: ['a'],
+          startSymbol: 'S',
+          productions: [{ left: 'S', right: ['a'] }],
+        },
+      }),
+    );
+    expect(truncated.title).toHaveLength(120);
+    expect(truncated.description).toHaveLength(500);
     expect(parseSymbolList('S, A, B, S  C')).toEqual(['S', 'A', 'B', 'C']);
     expect(parseSymbolList(';, i, t, e, i')).toEqual([';', 'i', 't', 'e']);
   });

@@ -1,0 +1,31 @@
+{
+  "name": "GrammaLab — Laboratorio de Gramáticas y Autómatas",
+  "short_name": "GrammaLab",
+  "description": "Laboratorio interactivo de lenguajes formales, jerarquía de Chomsky, autómatas finitos (AFD), autómatas de pila (PDA), análisis CYK y tutoría pedagógica.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "es",
+  "theme_color": "#c3af91",
+  "background_color": "#f0ece3",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

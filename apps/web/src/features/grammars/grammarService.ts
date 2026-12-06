@@ -253,7 +253,16 @@ function isProductionArray(value: unknown): value is Production[] {
   );
 }
 
+export const MAX_IMPORTED_GRAMMAR_BYTES = 256_000;
+const MAX_IMPORTED_SYMBOLS = 64;
+const MAX_IMPORTED_PRODUCTIONS = 200;
+const MAX_IMPORTED_RHS_LENGTH = 32;
+
 export function parseImportedGrammarJson(rawText: string): ExportedGrammarFile {
+  if (rawText.length > MAX_IMPORTED_GRAMMAR_BYTES) {
+    throw new Error('El archivo excede el tamaño máximo permitido (256 KB).');
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(rawText);
@@ -261,7 +270,7 @@ export function parseImportedGrammarJson(rawText: string): ExportedGrammarFile {
     throw new Error('El archivo no contiene un formato JSON válido.');
   }
 
-  if (!parsed || typeof parsed !== 'object') {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     throw new Error('La estructura del archivo JSON no corresponde a una gramática.');
   }
 
@@ -271,6 +280,7 @@ export function parseImportedGrammarJson(rawText: string): ExportedGrammarFile {
   if (
     !candidate ||
     typeof candidate !== 'object' ||
+    Array.isArray(candidate) ||
     !Array.isArray(candidate.nonTerminals) ||
     !Array.isArray(candidate.terminals) ||
     typeof candidate.startSymbol !== 'string' ||
@@ -281,20 +291,47 @@ export function parseImportedGrammarJson(rawText: string): ExportedGrammarFile {
     );
   }
 
+  if (
+    candidate.nonTerminals.length > MAX_IMPORTED_SYMBOLS ||
+    candidate.terminals.length > MAX_IMPORTED_SYMBOLS ||
+    candidate.productions.length > MAX_IMPORTED_PRODUCTIONS
+  ) {
+    throw new Error('La gramática importada supera el límite permitido de símbolos o producciones.');
+  }
+
+  const nonTerminals = candidate.nonTerminals
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const terminals = candidate.terminals
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const startSymbol = candidate.startSymbol.trim();
+  if (!startSymbol) {
+    throw new Error('El símbolo inicial de la gramática no puede estar vacío.');
+  }
+
+  const productions = candidate.productions.map((p) => {
+    if (p.right.length > MAX_IMPORTED_RHS_LENGTH || !p.left.trim()) {
+      throw new Error('Una producción importada supera la longitud permitida o tiene cabecera vacía.');
+    }
+    return {
+      left: p.left.trim(),
+      right: p.right.map((sym) => sym.trim()).filter(Boolean),
+    };
+  });
+
   return {
     title:
       typeof root.title === 'string' && root.title.trim().length > 0
-        ? root.title.trim()
+        ? root.title.trim().slice(0, 120)
         : 'Gramática importada',
-    description: typeof root.description === 'string' ? root.description.trim() : '',
+    description:
+      typeof root.description === 'string' ? root.description.trim().slice(0, 500) : '',
     grammar: {
-      nonTerminals: candidate.nonTerminals.map(String),
-      terminals: candidate.terminals.map(String),
-      startSymbol: candidate.startSymbol,
-      productions: candidate.productions.map((p) => ({
-        left: p.left,
-        right: [...p.right],
-      })),
+      nonTerminals,
+      terminals,
+      startSymbol,
+      productions,
     },
   };
 }

@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
 import request from 'supertest';
 import { parseCorsOrigins } from './config/cors.util';
+import { applySecurityHeaders } from './config/security-headers.util';
 import { PrismaExceptionFilter } from './filters/prisma-exception.filter';
 
 @Controller('test-security')
@@ -75,6 +76,10 @@ describe('Security Hardening: CORS & PrismaExceptionFilter (Subfase 4.2)', () =>
     app = moduleRef.createNestApplication();
     const { httpAdapter } = app.get(HttpAdapterHost);
     app.setGlobalPrefix('api');
+    app.use((_req: unknown, res: { setHeader(n: string, v: string): unknown }, next: () => void) => {
+      applySecurityHeaders(res, true);
+      next();
+    });
     app.enableCors({
       origin: parseCorsOrigins('https://grammalab.vercel.app/, *, https://*.evil.com', 'production'),
       credentials: true,
@@ -131,5 +136,29 @@ describe('Security Hardening: CORS & PrismaExceptionFilter (Subfase 4.2)', () =>
       expect(typeof res.body.message).toBe('string');
       expect(JSON.stringify(res.body)).not.toContain(c.forbidden);
     }
+  });
+
+  it('applySecurityHeaders endurece cabeceras HTTP en producción y omite HSTS fuera de producción', async () => {
+    const res = await request(app.getHttpServer()).get('/api/test-security/cors-ok').expect(200);
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('DENY');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+    expect(res.headers['content-security-policy']).toBe("default-src 'none'; frame-ancestors 'none'");
+    expect(res.headers['cross-origin-resource-policy']).toBe('cross-origin');
+    expect(res.headers['x-permitted-cross-domain-policies']).toBe('none');
+    expect(res.headers['cache-control']).toBe('no-store');
+    expect(res.headers['strict-transport-security']).toContain('max-age=63072000');
+
+    const devHeaders: Record<string, string> = {};
+    applySecurityHeaders(
+      {
+        setHeader(name, value) {
+          devHeaders[name] = value;
+        },
+      },
+      false,
+    );
+    expect(devHeaders['X-Content-Type-Options']).toBe('nosniff');
+    expect(devHeaders['Strict-Transport-Security']).toBeUndefined();
   });
 });

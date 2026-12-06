@@ -244,6 +244,68 @@ npm --workspace=@grammalab/web run preview      # Previsualiza el bundle compila
 
 ---
 
+## Despliegue Gratuito en Producción (0 USD: Neon + Render + Cloudflare Pages)
+
+Toda la plataforma opera sobre planes 100 % gratuitos sin tarjeta de crédito utilizando los archivos de configuración ya incluidos en el repositorio ([`render.yaml`](render.yaml), [`.nvmrc`](.nvmrc), [`apps/web/public/_redirects`](apps/web/public/_redirects) y [`apps/web/public/_headers`](apps/web/public/_headers)).
+
+### Paso 1 — Base de datos PostgreSQL 17 en Neon (Plan Free)
+
+1. Crea un proyecto gratuito en **Neon** seleccionando **PostgreSQL 17** y copia la cadena de conexión con SSL (`postgresql://...?sslmode=require`).
+2. Desde la raíz del repositorio en tu máquina (apuntando temporalmente `DATABASE_URL` en `apps/api/.env` o en tu shell hacia la URL de Neon), aplica el esquema y carga las plantillas y ejercicios oficiales:
+   ```bash
+   npm run build --workspace=@grammalab/formal-engine
+   npm run db:migrate:deploy
+   npm run db:seed
+   ```
+   *(El seed es idempotente: inserta/actualiza las 6 gramáticas plantilla y los 9 ejercicios oficiales.)*
+
+### Paso 2 — Backend NestJS en Render (Web Service Free)
+
+1. En **Render**, crea un **Web Service** (o importa el **Blueprint** [`render.yaml`](render.yaml)) conectado al repositorio en GitHub desde la rama `main` (una vez integrada desde `desarrollo`).
+2. Si lo configuras manualmente en Render:
+   - **Root Directory:** *(dejar vacío — raíz del monorepo)*
+   - **Build Command:** `npm ci --include=dev && npm run build:api:prod`
+   - **Start Command:** `npm run start:api:prod`
+   - **Health Check Path:** `/api/health`
+3. Configura las variables de entorno en Render:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` = cadena de Neon (`?sslmode=require`)
+   - `JWT_SECRET` = secreto aleatorio fuerte (obligatorio en producción)
+   - `JWT_EXPIRES_IN=7d`
+   - `CORS_ORIGIN` = URL pública de Cloudflare Pages (ej. `https://grammalab.pages.dev`, sin `/` final ni comodines `*`)
+   - `GEMINI_API_KEY` y/o `GROQ_API_KEY` *(opcionales; sin claves el tutor opera en modo determinista)*
+   - `GEMINI_MODEL=gemini-3.5-flash-lite`
+   - `GEMINI_MODELS=gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-3.5-flash,gemma-4-26b-a4b-it`
+   - `GROQ_MODEL=llama-3.3-70b-versatile`
+   - `AI_PROVIDER_TIMEOUT_MS=15000`
+4. Verifica el despliegue abriendo `https://<tu-api>.onrender.com/api/health` (debe responder `200 OK` con `{ "status": "ok", "db": "connected" }`).
+
+### Paso 3 — Frontend React/Vite en Cloudflare Pages (Plan Free)
+
+1. En **Cloudflare Workers & Pages**, crea un proyecto **Pages** conectado al repositorio de GitHub (`main`) con esta configuración:
+   - **Root Directory:** *(dejar vacío — raíz del monorepo)*
+   - **Build command:** `npm ci --include=dev && npm run build:web:prod`
+   - **Build output directory:** `apps/web/dist` *(incluye automáticamente [`_redirects`](apps/web/public/_redirects) para rutas SPA y [`_headers`](apps/web/public/_headers) de seguridad/caché)*
+2. En **Environment variables** (Production y Preview):
+   - `NODE_VERSION=20` *(respaldado también por [`.nvmrc`](.nvmrc))*
+   - `VITE_API_URL=https://<tu-api>.onrender.com/api`
+3. Despliega el sitio, copia la URL asignada (`https://<tu-proyecto>.pages.dev`) y actualiza `CORS_ORIGIN` en Render con ese origen exacto.
+
+### Paso 4 — Verificación End-to-End en Producción
+
+| Componente | Servicio | URL Pública | Estado |
+| :--- | :--- | :--- | :---: |
+| **Base de Datos (PostgreSQL 17)** | Neon Free | *(Configurada vía `DATABASE_URL` en Render)* | Pendiente de provisión |
+| **Backend API (`/api`)** | Render Free | *(Pendiente de URL pública)* | Pendiente de provisión |
+| **Frontend SPA** | Cloudflare Pages Free | *(Pendiente de URL pública)* | Pendiente de provisión |
+
+Lista rápida de validación tras publicar:
+1. Confirmar `GET /api/health` responde `200 OK` (`db: "connected"`).
+2. Recargar directamente en el navegador `/comparativa`, `/constructor`, `/simulador` y `/ejercicios` (sin error `404` de SPA).
+3. Probar el caso canónico: $L_1$ (`aab` aceptada en $q_2$, `aba` rechazada en $q_1$), $L_2$ (`(())` aceptada, `(()` con `(` pendiente en pila + *Probar cadena corregida*), crear/guardar gramática tras registrarse, y solicitar Pista + Explicación del Tutor IA (incluyendo tolerancia de hasta 55 s ante *cold start* de Render Free).
+
+---
+
 ## Solución de Problemas Frecuentes
 
 | Problema | Causa probable y solución |

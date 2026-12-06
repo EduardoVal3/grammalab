@@ -26,12 +26,14 @@ describe('Tutor assistant service (Subfase 5.4)', () => {
 
   it('sanitizes formal notation and strips any forbidden provider or infra jargon', () => {
     const raw =
-      'Usando Gemini y Groq sobre PostgreSQL en Render con @grammalab/formal-engine (UNAH ISC 312), el estado q1 pasó a q2 con [Z] y FALLBACK_DETERMINISTIC.';
+      'Usando Gemini y Groq sobre PostgreSQL en Render con @grammalab/formal-engine (UNAH ISC 312, Subfase 5.4, pdaConfig, sessionKey, cold start), el estado q1 pasó a q2 con [Z] y FALLBACK_DETERMINISTIC.';
     const clean = sanitizeTutorMessage(raw);
     expect(clean).toContain('q₁');
     expect(clean).toContain('q₂');
     expect(clean).toContain('⊥');
-    expect(clean).not.toMatch(/Gemini|Groq|PostgreSQL|Render|@grammalab|UNAH|ISC|FALLBACK_DETERMINISTIC/i);
+    expect(clean).not.toMatch(
+      /Gemini|Groq|PostgreSQL|Render|@grammalab|UNAH|ISC|FALLBACK_DETERMINISTIC|Subfase|pdaConfig|sessionKey|cold start/i,
+    );
   });
 
   it('converts LaTeX delimiters and commands into clean Unicode mathematical notation', () => {

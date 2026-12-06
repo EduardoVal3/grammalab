@@ -88,6 +88,7 @@ export default function GrammarLibraryPanel({
           <SearchLensIcon className="mr-2 h-4 w-4 shrink-0 text-[var(--ink-subtle)]" />
           <input
             id="library-search"
+            name="librarySearch"
             type="search"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -157,7 +158,7 @@ export default function GrammarLibraryPanel({
       </div>
 
       {offlineNotice && (
-        <div className="mt-3 rounded-[1px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-shaded)] px-3 py-2 text-xs text-[var(--ink-charcoal)]">
+        <div className="mt-3 border-y border-[var(--kraft-rule)] bg-[var(--pulp-shaded)]/55 px-2.5 py-2 text-xs text-[var(--ink-charcoal)]">
           <p className="m-0">{offlineNotice}</p>
           <button
             type="button"

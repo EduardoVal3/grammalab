@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
 import AuthDialog from '../../features/auth/AuthDialog';
@@ -33,6 +33,7 @@ export default function AppShell({ children }: AppShellProps) {
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement | null>(null);
 
   const openAuth = useCallback((mode: 'login' | 'register' = 'login') => {
     setAuthMode(mode);
@@ -40,9 +41,27 @@ export default function AppShell({ children }: AppShellProps) {
     setMobileNavOpen(false);
   }, []);
 
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileNavOpen(false);
+        mobileMenuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileNavOpen]);
+
   return (
     <AuthModalContext.Provider value={openAuth}>
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#contenido-principal"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 rounded-[1px] border border-[var(--crimson-deep)] bg-[var(--crimson-fold)] px-4 py-2 text-sm font-bold text-[var(--pulp-bright)] shadow-[var(--shadow-crimson)]"
+      >
+        Saltar al contenido principal
+      </a>
       <header className="sticky top-0 z-30 border-b-2 border-[var(--kraft-seam)]/75 bg-[var(--kraft-base)] bg-[url('/textures/kraft-board.png')] bg-[length:512px_512px] shadow-[0_4px_12px_rgba(30,21,10,0.22)]">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           {/* Brand Die-Cut Plate */}
@@ -148,6 +167,7 @@ export default function AppShell({ children }: AppShellProps) {
             )}
 
             <button
+              ref={mobileMenuBtnRef}
               type="button"
               onClick={() => setMobileNavOpen((prev) => !prev)}
               aria-expanded={mobileNavOpen}
@@ -247,7 +267,7 @@ export default function AppShell({ children }: AppShellProps) {
       )}
 
       {/* Continuous Architectural Scored Kraft Board Frame */}
-      <div className="mx-auto flex w-full max-w-[1340px] flex-1 flex-col">
+      <div id="contenido-principal" tabIndex={-1} className="mx-auto flex w-full max-w-[1340px] flex-1 flex-col outline-none">
         <div className="board-frame flex-1">{children}</div>
       </div>
 
@@ -258,7 +278,7 @@ export default function AppShell({ children }: AppShellProps) {
               <FoldEmblemIcon className="h-4 w-4" />
             </span>
             <p className="m-0 leading-snug text-[var(--ink-charcoal)]">
-              <span className="font-bold">GrammaLab</span>{' '}
+              <span className="type-mono font-bold tracking-[-0.02em]">GrammaLab</span>{' '}
               <span>· Laboratorio interactivo de gramáticas formales y autómatas.</span>
             </p>
           </div>
@@ -266,16 +286,16 @@ export default function AppShell({ children }: AppShellProps) {
             aria-label="Accesos del pie"
             className="flex flex-wrap gap-5 text-xs font-bold text-[var(--ink-charcoal)]"
           >
-            <Link to="/comparativa" className="hover:text-[var(--crimson-deep)] hover:underline">
+            <Link to="/comparativa" className="hover:text-[var(--ink-charcoal)] hover:underline">
               Comparativa L₁ y L₂
             </Link>
-            <Link to="/constructor" className="hover:text-[var(--crimson-deep)] hover:underline">
+            <Link to="/constructor" className="hover:text-[var(--ink-charcoal)] hover:underline">
               Constructor
             </Link>
-            <Link to="/simulador" className="hover:text-[var(--crimson-deep)] hover:underline">
+            <Link to="/simulador" className="hover:text-[var(--ink-charcoal)] hover:underline">
               Simulador
             </Link>
-            <Link to="/ejercicios" className="hover:text-[var(--crimson-deep)] hover:underline">
+            <Link to="/ejercicios" className="hover:text-[var(--ink-charcoal)] hover:underline">
               Ejercicios
             </Link>
           </nav>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ApiError } from '../../api/client';
 import { useSession } from '../../context/SessionContext';
 import { CloseMarkIcon } from '../../components/ui/PaperIcons';
@@ -24,6 +24,8 @@ export default function AuthDialog({
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     setMode(initialMode);
@@ -32,11 +34,47 @@ export default function AuthDialog({
 
   useEffect(() => {
     if (!open) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const container = dialogRef.current;
+    const focusFirst = () => {
+      if (!container) return;
+      const focusables = container.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      (focusables[0] ?? container).focus();
+    };
+    const frame = window.requestAnimationFrame(focusFirst);
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onClose();
+        return;
+      }
+      if (event.key === 'Tab' && container) {
+        const focusables = Array.from(
+          container.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('keydown', onKeyDown);
+      previousFocusRef.current?.focus();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -99,7 +137,7 @@ export default function AuthDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1c1712]/65 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--ink-charcoal)]/65 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-dialog-title"
@@ -107,7 +145,12 @@ export default function AuthDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="surface-pulp relative w-full max-w-md rounded-[2px] p-6 sm:p-7">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className="surface-pulp relative w-full max-w-md rounded-[1px] p-6 outline-none sm:p-7"
+      >
+        <span aria-hidden="true" className="slot-notch-top" />
         <div className="flex items-start justify-between gap-4 border-b border-[var(--kraft-rule)] pb-4">
           <div>
             <h2
@@ -126,7 +169,7 @@ export default function AuthDialog({
             type="button"
             onClick={onClose}
             aria-label="Cerrar ventana de acceso"
-            className="surface-pulp-tab cursor-pointer rounded-[2px] p-1.5 text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
+            className="surface-pulp-tab cursor-pointer rounded-[1px] p-1.5 text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]"
           >
             <CloseMarkIcon className="h-4 w-4" />
           </button>
@@ -182,12 +225,13 @@ export default function AuthDialog({
               </label>
               <input
                 id="auth-name"
+                name="name"
                 type="text"
                 autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ej. Ana Morales"
-                className="mt-1.5 w-full rounded-[2px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]/70"
+                className="mt-1.5 w-full rounded-[1px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]"
               />
             </div>
           )}
@@ -201,12 +245,13 @@ export default function AuthDialog({
             </label>
             <input
               id="auth-email"
+              name="email"
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="estudiante@correo.edu"
-              className="mt-1.5 w-full rounded-[2px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]/70"
+              className="mt-1.5 w-full rounded-[1px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]"
             />
           </div>
 
@@ -219,19 +264,20 @@ export default function AuthDialog({
             </label>
             <input
               id="auth-password"
+              name="password"
               type="password"
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Tu contraseña'}
-              className="mt-1.5 w-full rounded-[2px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]/70"
+              className="mt-1.5 w-full rounded-[1px] border border-[var(--kraft-seam)]/55 bg-[var(--pulp-bright)] px-3.5 py-2.5 text-sm text-[var(--ink-charcoal)] shadow-[var(--shadow-recess)] placeholder:text-[var(--ink-subtle)]"
             />
           </div>
 
           {error && (
             <div
               role="alert"
-              className="rounded-[2px] border border-[var(--crimson-fold)]/60 bg-[var(--crimson-tint)] px-3.5 py-2.5 text-sm font-medium text-[var(--crimson-deep)]"
+              className="rounded-[1px] border border-[var(--crimson-fold)]/60 bg-[var(--crimson-tint)] px-3.5 py-2.5 text-sm font-medium text-[var(--crimson-deep)]"
             >
               {error}
             </div>

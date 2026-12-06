@@ -58,7 +58,7 @@ export function PaperButton({
   return (
     <button
       type={type}
-      className={`relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-[1px] px-5 py-2.5 text-sm font-semibold tracking-[0.01em] transition-[transform,filter,background-color] duration-150 disabled:cursor-not-allowed disabled:opacity-55 ${getVariantClasses(variant)} ${withRivet ? 'mr-4' : ''} ${className}`}
+      className={`relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-[1px] px-5 py-2.5 text-sm font-semibold tracking-[0.01em] transition-[transform,filter,background-color] duration-150 disabled:cursor-not-allowed disabled:opacity-65 disabled:saturate-75 ${getVariantClasses(variant)} ${withRivet ? 'mr-4' : ''} ${className}`}
       {...rest}
     >
       <span aria-hidden="true" className="slot-notch-left" />
@@ -98,10 +98,10 @@ export function PaperPlateTab({
 }) {
   return (
     <div
-      className={`surface-pulp-tab relative inline-flex items-center gap-2 rounded-[1px] px-5 py-1.5 text-xs font-bold tracking-[0.04em] text-[var(--ink-charcoal)] ${className}`}
+      className={`surface-pulp-tab relative inline-flex max-w-full min-w-0 items-center gap-2 rounded-[1px] px-4 py-1.5 text-xs font-bold tracking-[0.04em] text-[var(--ink-charcoal)] sm:px-5 ${className}`}
     >
       <DieCutSideNotches />
-      <span>{children}</span>
+      <span className="min-w-0 truncate">{children}</span>
     </div>
   );
 }

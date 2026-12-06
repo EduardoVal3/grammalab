@@ -60,6 +60,10 @@ export default function HomePage() {
     } else if (cleaned.length > 0) {
       setL1Input(cleaned);
       setFocusModel('L1');
+    } else if (focusModel === 'L2') {
+      setL2Input('');
+    } else {
+      setL1Input('');
     }
   }
 
@@ -79,8 +83,8 @@ export default function HomePage() {
 
   function handleLaunchSimulator(event: FormEvent) {
     event.preventDefault();
-    const cleaned = inputText.trim() || 'aab';
-    const isParens = cleaned.includes('(') || cleaned.includes(')');
+    const cleaned = inputText.trim();
+    const isParens = cleaned.includes('(') || cleaned.includes(')') || (cleaned.length === 0 && focusModel === 'L2');
     const params = new URLSearchParams({
       grammarId: isParens ? L2_TEMPLATE_ID : L1_TEMPLATE_ID,
       input: cleaned,
@@ -95,14 +99,14 @@ export default function HomePage() {
       <section className="px-4 pb-12 pt-6 sm:px-6 sm:pb-14 sm:pt-9 lg:px-8 lg:pt-11">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:gap-10">
           <div className="flex flex-col items-start">
-            <h1 className="type-display ink-pressed text-[3.25rem] text-[var(--ink-charcoal)] sm:text-[4.25rem] lg:text-[4.75rem]">
+            <h1 className="type-display ink-pressed text-5xl text-[var(--ink-charcoal)] sm:text-6xl lg:text-[4.75rem]">
               <span className="block">Acciona la gramática.</span>
               <span className="block text-[var(--crimson-fold)]">
                 Observa cada transición.
               </span>
             </h1>
 
-            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--ink-charcoal)] sm:text-[1.06rem]">
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--ink-charcoal)] sm:text-lg">
               Diseña gramáticas formales{' '}
               <span className="type-mono font-semibold">G = (V, Σ, P, S)</span> y
               compara paso a paso cómo un autómata finito y uno con pila deciden
@@ -124,14 +128,18 @@ export default function HomePage() {
                 </span>
                 <input
                   id="home-string-input"
+                  name="inputString"
                   type="text"
                   value={inputText}
                   onChange={(e) => applyInputToStage(e.target.value)}
-                  placeholder="aab o (())"
+                  placeholder="aab, (()) o vacío para ε"
                   spellCheck={false}
                   autoComplete="off"
                   className="type-mono w-full bg-transparent text-base font-bold text-[var(--ink-charcoal)] outline-none placeholder:font-normal placeholder:text-[var(--ink-subtle)]"
                 />
+                <span className="type-mono ml-2 shrink-0 rounded-[1px] border border-[var(--kraft-seam)]/45 bg-[var(--pulp-shaded)] px-1.5 py-0.5 text-xs font-bold text-[var(--ink-charcoal)]">
+                  {focusModel === 'L2' ? 'L₂ · AP' : 'L₁ · AFD'}
+                </span>
               </div>
 
               <div
@@ -147,7 +155,7 @@ export default function HomePage() {
                       type="button"
                       onClick={() => loadStringExample(preset.label, preset.target)}
                       title={preset.hint}
-                      className={`type-mono cursor-pointer rounded-[1px] border px-2.5 py-1 text-xs font-bold transition ${
+                      className={`type-mono min-h-[28px] cursor-pointer rounded-[1px] border px-2.5 py-1 text-xs font-bold transition ${
                         isSelected
                           ? 'border-[var(--crimson-deep)] bg-[var(--crimson-fold)] text-[var(--pulp-bright)]'
                           : 'border-[var(--kraft-seam)]/60 bg-[var(--pulp-base)] text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
@@ -190,7 +198,7 @@ export default function HomePage() {
               Por qué un autómata finito no puede contar
             </h2>
 
-            <p className="mt-3 max-w-[62ch] text-[0.98rem] leading-relaxed text-[var(--ink-muted)]">
+            <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-[var(--ink-muted)]">
               La frontera entre los lenguajes regulares y los libres de contexto se
               entiende al contrastar dos máquinas sobre la misma mesa: una recuerda
               solo en qué estado se encuentra; la otra conserva una pila para cada
@@ -275,7 +283,7 @@ export default function HomePage() {
           <aside className="ledger-ruled relative rounded-[1px] p-5 sm:p-6">
             <span aria-hidden="true" className="slot-notch-top" />
             <div className="flex items-baseline justify-between gap-3 border-b-2 border-[var(--ink-charcoal)]/80 pb-3">
-              <h2 className="type-display text-2xl text-[var(--ink-charcoal)] sm:text-[1.75rem]">
+              <h2 className="type-display text-2xl text-[var(--ink-charcoal)] sm:text-3xl">
                 Plantillas oficiales
               </h2>
               <Link
@@ -298,7 +306,7 @@ export default function HomePage() {
                         <span className="text-sm font-bold text-[var(--ink-charcoal)] group-hover:text-[var(--crimson-fold)]">
                           {tpl.shortName}
                         </span>
-                        <span className="rounded-[1px] border border-[var(--kraft-seam)]/50 bg-[var(--pulp-shaded)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--ink-charcoal)]">
+                        <span className="rounded-[1px] border border-[var(--kraft-seam)]/50 bg-[var(--pulp-shaded)] px-1.5 py-0.5 text-xs font-semibold text-[var(--ink-charcoal)]">
                           {tpl.chomskyLabel}
                         </span>
                       </div>
@@ -322,7 +330,7 @@ export default function HomePage() {
             <h2 className="type-display ink-pressed text-3xl text-[var(--ink-charcoal)] sm:text-4xl">
               Diagnóstico exacto antes que respuestas vacías
             </h2>
-            <p className="mt-3 max-w-[52ch] text-[0.98rem] leading-relaxed text-[var(--ink-charcoal)]">
+            <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-[var(--ink-charcoal)]">
               Cuando una cadena falla, el laboratorio señala el símbolo y estado exacto
               donde ocurrió el rechazo, calcula una corrección mínima válida y te acompaña
               con pistas progresivas para que descubras la regla por tu cuenta.
@@ -412,9 +420,13 @@ export default function HomePage() {
                   </button>
                 ))}
               </div>
-              <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
+              <div
+                role="tabpanel"
+                aria-live="polite"
+                className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]"
+              >
                 {SOCRATIC_LEVELS[activeHintIndex].text}
-              </p>
+              </div>
             </div>
           </div>
         </div>

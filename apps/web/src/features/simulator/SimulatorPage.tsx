@@ -259,43 +259,50 @@ export default function SimulatorPage() {
           <h1 className="type-display ink-pressed text-4xl text-[var(--ink-charcoal)] sm:text-5xl">
             Simulador paso a paso
           </h1>
-          <p className="mt-2 max-w-[66ch] text-sm leading-relaxed text-[var(--ink-charcoal)] sm:text-base">
+          <p className="mt-2 max-w-[66ch] text-pretty text-sm leading-relaxed text-[var(--ink-charcoal)] sm:text-base">
             Ejecuta cualquier gramática sobre su autómata correspondiente (AFD, PDA o árbol CYK),
             inspecciona cada transición y revisa el diagnóstico exacto ante cualquier rechazo.
           </p>
         </div>
 
         {/* Engine Mode Switch */}
-        <div
-          className="inline-flex shrink-0 border border-[var(--kraft-seam)]/60 bg-[var(--pulp-shaded)] p-1 shadow-[var(--shadow-tab)]"
-          role="group"
-          aria-label="Reconocedor activo"
-        >
-          {(['DFA', 'PDA', 'CYK'] as const).map((eng) => {
-            const allowed = supportedEngines.includes(eng);
-            const active = bundle?.engine === eng;
-            return (
-              <button
-                key={eng}
-                type="button"
-                disabled={!allowed}
-                title={
-                  allowed
-                    ? `Simular con ${ENGINE_LABELS[eng]}`
-                    : 'Disponible solo para gramáticas regulares (Tipo 3)'
-                }
-                onClick={() => setRequestedEngine(eng)}
-                aria-pressed={active}
-                className={`cursor-pointer px-3.5 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                  active
-                    ? 'surface-crimson text-[var(--pulp-bright)]'
-                    : 'text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
-                }`}
-              >
-                {ENGINE_LABELS[eng]}
-              </button>
-            );
-          })}
+        <div className="flex flex-col items-start gap-1.5 lg:items-end">
+          <div
+            className="inline-flex shrink-0 border border-[var(--kraft-seam)]/60 bg-[var(--pulp-shaded)] p-1 shadow-[var(--shadow-tab)]"
+            role="group"
+            aria-label="Reconocedor activo"
+          >
+            {(['DFA', 'PDA', 'CYK'] as const).map((eng) => {
+              const allowed = supportedEngines.includes(eng);
+              const active = bundle?.engine === eng;
+              return (
+                <button
+                  key={eng}
+                  type="button"
+                  disabled={!allowed}
+                  title={
+                    allowed
+                      ? `Simular con ${ENGINE_LABELS[eng]}`
+                      : 'Disponible solo para gramáticas regulares (Tipo 3)'
+                  }
+                  onClick={() => setRequestedEngine(eng)}
+                  aria-pressed={active}
+                  className={`cursor-pointer px-3.5 py-1.5 text-xs font-bold transition disabled:cursor-not-allowed disabled:opacity-45 ${
+                    active
+                      ? 'surface-crimson text-[var(--pulp-bright)]'
+                      : 'text-[var(--ink-charcoal)] hover:bg-[var(--pulp-bright)]'
+                  }`}
+                >
+                  {ENGINE_LABELS[eng]}
+                </button>
+              );
+            })}
+          </div>
+          {bundle && !supportedEngines.includes('DFA') && (
+            <span className="text-xs font-semibold text-[var(--ink-muted)]">
+              AFD disponible solo para gramáticas regulares (Tipo 3)
+            </span>
+          )}
         </div>
       </div>
 
@@ -311,6 +318,7 @@ export default function SimulatorPage() {
           <div className="mt-1.5 flex items-center gap-2">
             <select
               id="sim-grammar-select"
+              name="grammarId"
               value={customDefinition ? '__custom__' : selectedGrammarId}
               onChange={(e) => {
                 if (e.target.value !== '__custom__') {
@@ -366,6 +374,7 @@ export default function SimulatorPage() {
             </span>
             <input
               id="sim-string-input"
+              name="inputString"
               type="text"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
@@ -415,11 +424,9 @@ export default function SimulatorPage() {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.85fr)] lg:items-start">
           {/* Left Primary Visualizer Canvas */}
           <section aria-label="Visualizador del autómata" className="relative pt-3">
-            <div className="relative z-10 flex justify-center px-3">
-              <PaperPlateTab className="-mb-3.5 max-w-full min-w-0">
-                <span className="truncate">
-                  {activeTitle} · {ENGINE_LABELS[bundle.engine]}
-                </span>
+            <div className="relative z-10 flex justify-center px-4">
+              <PaperPlateTab className="-mb-3.5">
+                {activeTitle} · {ENGINE_LABELS[bundle.engine]}
               </PaperPlateTab>
             </div>
 
@@ -466,6 +473,7 @@ export default function SimulatorPage() {
                         onPointerMove={handlePointerMove}
                         onPointerUp={handlePointerUp}
                         onPointerCancel={handlePointerUp}
+                        onLostPointerCapture={handlePointerUp}
                         onKeyDown={handleSliderKeyDown}
                         className="relative flex h-12 flex-1 cursor-grab select-none items-center touch-none active:cursor-grabbing"
                       >
@@ -539,7 +547,8 @@ export default function SimulatorPage() {
                             key={opt.label}
                             type="button"
                             onClick={() => setSpeedMs(opt.ms)}
-                            className={`type-mono cursor-pointer rounded-[1px] px-1.5 py-0.5 text-xs font-bold ${
+                            aria-label={`Velocidad ${opt.label}`}
+                            className={`type-mono min-h-[28px] min-w-[32px] cursor-pointer rounded-[1px] px-1.5 py-0.5 text-xs font-bold ${
                               speedMs === opt.ms
                                 ? 'bg-[var(--ink-charcoal)] text-[var(--pulp-bright)]'
                                 : 'text-[var(--ink-muted)] hover:bg-[var(--pulp-shaded)]'
@@ -608,7 +617,7 @@ export default function SimulatorPage() {
               </button>
             </div>
 
-            <div className="mt-4">
+            <div className="mt-4" role="tabpanel" aria-live="polite">
               {inspectorTab === 'diagnostic' ? (
                 <DiagnosticSheet
                   diagnostic={bundle.diagnostic}
@@ -635,11 +644,20 @@ export default function SimulatorPage() {
                         return (
                           <tr
                             key={step.step}
+                            tabIndex={0}
+                            aria-current={isActive ? 'step' : undefined}
                             onClick={() => {
                               setIsPlaying(false);
                               setStepIndex(idx);
                             }}
-                            className={`cursor-pointer transition-colors ${
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                setIsPlaying(false);
+                                setStepIndex(idx);
+                              }
+                            }}
+                            className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--crimson-fold)] ${
                               isActive
                                 ? 'bg-[var(--crimson-tint)]/75 font-bold text-[var(--ink-charcoal)]'
                                 : 'hover:bg-[var(--pulp-shaded)]/70'

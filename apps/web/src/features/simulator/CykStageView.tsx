@@ -33,6 +33,7 @@ function TreeBranch({
         <button
           type="button"
           onClick={() => onToggle(path)}
+          aria-expanded={!isCollapsed}
           title={isCollapsed ? 'Expandir subárbol' : 'Contraer subárbol'}
           className={`type-mono cursor-pointer rounded-[1px] border px-3 py-1 text-sm font-bold shadow-[var(--shadow-tab)] transition hover:-translate-y-px ${
             isRoot
@@ -249,6 +250,8 @@ export default function CykStageView({
                                 >
                                   <button
                                     type="button"
+                                    aria-pressed={isSelected}
+                                    aria-label={`Subcadena longitud ${len}, inicio ${startIdx}: ${cellSymbols.length > 0 ? cellSymbols.join(', ') : 'vacío'}`}
                                     onClick={() =>
                                       setSelectedCell({
                                         len,
@@ -295,7 +298,10 @@ export default function CykStageView({
                 </div>
 
                 {selectedCell && (
-                  <div className="border-t border-[var(--kraft-rule)] pt-3 text-xs text-[var(--ink-charcoal)]">
+                  <div
+                    aria-live="polite"
+                    className="border-t border-[var(--kraft-rule)] pt-3 text-xs text-[var(--ink-charcoal)]"
+                  >
                     Subcadena{' '}
                     <strong className="type-mono">
                       «{cyk.input.slice(selectedCell.start, selectedCell.start + selectedCell.len).join('')}»

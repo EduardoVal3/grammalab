@@ -11,7 +11,8 @@ export default function WorkspacePlaceholderPage({
 }: WorkspacePlaceholderPageProps) {
   return (
     <main className="mx-auto max-w-[960px] px-4 py-14 sm:px-6 lg:px-8">
-      <section className="surface-pulp rounded-[2px] p-8 sm:p-10">
+      <section className="surface-pulp relative rounded-[1px] p-8 sm:p-10">
+        <span aria-hidden="true" className="slot-notch-top" />
         <h1 className="type-display text-4xl text-[var(--ink-charcoal)] sm:text-5xl">
           {title}
         </h1>

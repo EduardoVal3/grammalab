@@ -97,12 +97,14 @@ export default function PdaStageView({
             >
               {visibleStack.length === 0 ? (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <span className="type-mono text-xl font-bold text-[var(--ink-charcoal)]">
-                    ⊥
-                  </span>
-                  <span className="mt-1 text-xs font-semibold text-[var(--ink-charcoal)]">
-                    Pila vacía
-                  </span>
+                  <div className="rounded-[1px] border border-[var(--kraft-seam)]/60 bg-[var(--pulp-base)]/95 px-3 py-1.5 shadow-[var(--shadow-tab)]">
+                    <span className="type-mono block text-xl font-bold text-[var(--ink-charcoal)]">
+                      ⊥
+                    </span>
+                    <span className="mt-1 block text-xs font-semibold text-[var(--ink-charcoal)]">
+                      Pila vacía
+                    </span>
+                  </div>
                 </div>
               ) : (
                 <div className="flex w-full flex-col gap-0.5">
@@ -154,9 +156,9 @@ export default function PdaStageView({
         {/* Control Unit Readout & Collapsible Transitions */}
         <div className="space-y-4">
           <div className="surface-pulp rounded-[1px] p-4 sm:p-5">
-            <h3 className="text-sm font-bold text-[var(--ink-charcoal)]">
+            <h2 className="text-sm font-bold text-[var(--ink-charcoal)]">
               Unidad de control y pila
-            </h3>
+            </h2>
 
             <dl className="mt-3 mb-0 grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs">
               <div>
@@ -186,7 +188,10 @@ export default function PdaStageView({
             </dl>
 
             <div className="mt-3.5 border-t border-[var(--kraft-rule)] pt-3">
-              <p className="type-mono m-0 text-xs font-semibold leading-relaxed text-[var(--ink-charcoal)]">
+              <p
+                aria-live="polite"
+                className="type-mono m-0 text-xs font-semibold leading-relaxed text-[var(--ink-charcoal)]"
+              >
                 {formatFormalNotation(
                   currentStep?.description || 'Configuración inicial del autómata con pila.',
                 )}

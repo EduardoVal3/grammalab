@@ -437,7 +437,7 @@ export default function DfaGraphCanvas({
 
       {/* Active Formal Step Description */}
       <div className="border-t border-[var(--kraft-seam)]/45 bg-[var(--pulp-base)]/80 px-5 py-2.5 sm:px-6">
-        <p className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
+        <p aria-live="polite" className="type-mono m-0 text-xs font-semibold text-[var(--ink-charcoal)]">
           {formatFormalNotation(
             currentStep?.description || 'Configuración inicial del autómata.',
           )}

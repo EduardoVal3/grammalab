@@ -492,4 +492,73 @@ describe('ExercisesController & ExercisesService (Subfase 2.3)', () => {
       })
       .expect(403);
   });
+
+  it('oculta grammar.type en ejercicios CLASSIFICATION e incluye gramáticas privadas propias en GET /api/exercises (Subfase 5.0)', async () => {
+    const classExercise = {
+      id: EX_L2_CLASS,
+      grammarId: G_L2_ID,
+      mode: ExerciseMode.CLASSIFICATION,
+      difficulty: ExerciseDifficulty.INTERMEDIATE,
+      prompt: 'Clasifica la gramática.',
+      payloadJson: { options: ['REGULAR', 'CONTEXT_FREE'] },
+      isTemplate: true,
+      createdAt: new Date(),
+      grammar: L2_GRAMMAR,
+    };
+
+    prismaMock.exercise.findMany.mockResolvedValueOnce([
+      classExercise,
+      {
+        id: EX_L1_MEM,
+        grammarId: G_L1_ID,
+        mode: ExerciseMode.MEMBERSHIP,
+        difficulty: ExerciseDifficulty.BASIC,
+        prompt: '¿aab pertenece a L1?',
+        payloadJson: { input: 'aab' },
+        isTemplate: true,
+        createdAt: new Date(),
+        grammar: L1_GRAMMAR,
+      },
+    ]);
+
+    const listRes = await request(app.getHttpServer())
+      .get('/api/exercises')
+      .set('Authorization', `Bearer ${userToken}`)
+      .expect(200);
+
+    expect(listRes.body[0].grammar.type).toBeNull();
+    expect(listRes.body[1].grammar.type).toBe(GrammarType.REGULAR);
+    expect(prismaMock.exercise.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          grammar: expect.objectContaining({
+            OR: [{ isTemplate: true }, { isPublic: true }, { ownerId: USER_ID }],
+          }),
+        }),
+      }),
+    );
+
+    prismaMock.exercise.findUnique.mockResolvedValueOnce(classExercise);
+    const detailRes = await request(app.getHttpServer())
+      .get(`/api/exercises/${EX_L2_CLASS}`)
+      .expect(200);
+    expect(detailRes.body.grammar.type).toBeNull();
+
+    prismaMock.grammar.findUnique.mockResolvedValueOnce(L2_GRAMMAR);
+    prismaMock.exercise.create.mockResolvedValueOnce({
+      ...classExercise,
+      id: 'e0000000-0000-4000-8000-000000000050',
+      isTemplate: false,
+    });
+    const genRes = await request(app.getHttpServer())
+      .post('/api/exercises/generate')
+      .send({
+        grammarId: G_L2_ID,
+        mode: ExerciseMode.CLASSIFICATION,
+        difficulty: ExerciseDifficulty.BASIC,
+        seed: 50,
+      })
+      .expect(201);
+    expect(genRes.body.grammar.type).toBeNull();
+  });
 });

@@ -128,7 +128,7 @@ export class AssistantService {
       userPrompt,
       fallbackText,
       temperature: dto.level === 3 ? 0.25 : 0.35,
-      maxOutputTokens: dto.level === 3 ? 520 : 280,
+      maxOutputTokens: dto.level === 3 ? 1024 : 600,
     });
 
     const userMessage = `[${interactionType}] ${
@@ -177,7 +177,7 @@ export class AssistantService {
       userPrompt,
       fallbackText,
       temperature: 0.25,
-      maxOutputTokens: 520,
+      maxOutputTokens: 1024,
     });
 
     const userMessage = `[EXPLAIN_ERROR]${
@@ -230,7 +230,7 @@ export class AssistantService {
       history,
       fallbackText,
       temperature: 0.35,
-      maxOutputTokens: 480,
+      maxOutputTokens: 900,
     });
 
     const interactionId = await this.recordInteraction({

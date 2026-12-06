@@ -12,7 +12,9 @@ import { tokenizeInput, showSymbols } from '../common/input';
 
 export interface PDASimulationOptions {
   /** Poda opcional: devuelve true si la configuración ya no puede llevar a aceptar. */
-  prune?: (stack: string[], remaining: number) => boolean;
+  prune?: (stack: string[], remaining: number, nextSymbol: string | null) => boolean;
+  /** Prioriza configuraciones con mayor avance de entrada para evitar explosión en recursión izquierda. */
+  preferProgress?: boolean;
   maxSteps?: number;
   maxConfigurations?: number;
 }
@@ -110,12 +112,44 @@ export function simulatePDA(pda: PDA, input: string | string[], options: PDASimu
   const better = (c: Config) => c.pos > best.pos || (c.pos === best.pos && c.stack.length < best.stack.length);
 
   const visited = new Set<string>();
-  const queue: Config[] = [root];
+  const preferProgress = Boolean(options.preferProgress);
+  const queue: Config[] = preferProgress ? [] : [root];
+  const buckets: Config[][] = preferProgress ? Array.from({ length: n + 1 }, () => []) : [];
+  let maxBucketPos = 0;
+  let queuedCount = 1;
+  if (preferProgress) buckets[0].push(root);
+
+  const enqueue = (cfg: Config) => {
+    if (preferProgress) {
+      buckets[cfg.pos].push(cfg);
+      if (cfg.pos > maxBucketPos) maxBucketPos = cfg.pos;
+    } else {
+      queue.push(cfg);
+    }
+    queuedCount++;
+  };
+
+  const dequeue = (): Config | undefined => {
+    if (!preferProgress) {
+      const next = queue.shift();
+      if (next) queuedCount--;
+      return next;
+    }
+    while (maxBucketPos >= 0 && buckets[maxBucketPos].length === 0) {
+      maxBucketPos--;
+    }
+    if (maxBucketPos < 0) return undefined;
+    const next = buckets[maxBucketPos].shift();
+    if (next) queuedCount--;
+    return next;
+  };
+
   let explored = 0;
   let truncated = false;
 
-  while (queue.length > 0) {
-    const c = queue.shift()!;
+  while (queuedCount > 0) {
+    const c = dequeue();
+    if (!c) break;
     const key = `${c.state}\u0000${c.pos}\u0000${c.stack.join('\u0001')}`;
     if (visited.has(key)) continue;
     visited.add(key);
@@ -139,8 +173,8 @@ export function simulatePDA(pda: PDA, input: string | string[], options: PDASimu
       const stack = t.pop !== null ? c.stack.slice(0, -1) : [...c.stack];
       stack.push(...t.push);
       const pos = t.input !== null ? c.pos + 1 : c.pos;
-      if (options.prune?.(stack, n - pos)) continue;
-      queue.push({ state: t.to, pos, stack, depth: c.depth + 1, parent: c, via: t });
+      if (options.prune?.(stack, n - pos, symbols[pos] ?? null)) continue;
+      enqueue({ state: t.to, pos, stack, depth: c.depth + 1, parent: c, via: t });
     }
   }
 

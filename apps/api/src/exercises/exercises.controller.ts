@@ -26,8 +26,9 @@ export class ExercisesController {
   constructor(private readonly exercises: ExercisesService) {}
 
   @Get()
-  findAll(@Query() query: ListExercisesQueryDto) {
-    return this.exercises.findAll(query);
+  @UseGuards(OptionalJwtAuthGuard)
+  findAll(@Query() query: ListExercisesQueryDto, @CurrentUser() user?: AuthUser) {
+    return this.exercises.findAll(query, user);
   }
 
   @Get('progress')

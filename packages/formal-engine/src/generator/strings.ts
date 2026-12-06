@@ -69,7 +69,9 @@ function generateFromDFA(
 
 /**
  * Genera cadenas válidas para cualquier GLC mediante programación dinámica ascendente por longitud.
- * Soporta recursión izquierda y producciones ε sin entrar en bucles.
+ * Expande progresivamente por longitud tope (`capLen = 0..maxLength`) priorizando reglas
+ * no recursivas para que cadenas unitarias profundas (ej. S → I → E → T → F → U → n)
+ * alcancen el símbolo inicial antes que reglas auto-recursivas (ej. S → S ; S).
  */
 function generateFromCFG(
   grammar: Grammar,
@@ -79,9 +81,20 @@ function generateFromCFG(
   maxSteps: number,
 ): string[][] {
   const V = new Set(grammar.nonTerminals);
-  // simplificacion: tope de 16 cadenas por (no terminal, longitud) para evitar explosión combinatoria;
+  // simplificacion: tope de 12 cadenas por (no terminal, longitud) para evitar explosión combinatoria;
   // suficiente para ejercicios y diagnósticos hasta longitud ~10, luego se podría usar muestreo estratificado.
-  const MAX_PER_BUCKET = 16;
+  const MAX_PER_BUCKET = 12;
+
+  // Ordenar producciones: base/no auto-recursivas primero, auto-recursivas al final.
+  const orderedProductions = [...grammar.productions].sort((a, b) => {
+    const aSelf = a.right.includes(a.left) ? 1 : 0;
+    const bSelf = b.right.includes(b.left) ? 1 : 0;
+    if (aSelf !== bSelf) return aSelf - bSelf;
+    const aNts = a.right.filter((s) => V.has(s)).length;
+    const bNts = b.right.filter((s) => V.has(s)).length;
+    if (aNts !== bNts) return aNts - bNts;
+    return a.right.length - b.right.length;
+  });
 
   // buckets.get(A)!.get(len) = mapa key -> string[]
   const buckets = new Map<string, Map<number, Map<string, string[]>>>();
@@ -106,60 +119,70 @@ function generateFromCFG(
   };
 
   let steps = 0;
-  let changed = true;
 
-  while (changed && steps < maxSteps) {
-    changed = false;
-    for (const prod of grammar.productions) {
-      if (steps >= maxSteps) break;
-      if (prod.right.length === 0) {
-        steps++;
-        if (addDerived(prod.left, [])) changed = true;
-        continue;
-      }
-
-      // Expansión combinatoria acotada por longitud total <= maxLength.
-      let partials: string[][] = [[]];
-      let possible = true;
-
-      for (const sym of prod.right) {
-        if (!V.has(sym)) {
-          const next: string[][] = [];
-          for (const prefix of partials) {
-            if (prefix.length + 1 <= maxLength) next.push([...prefix, sym]);
+  for (let capLen = 0; capLen <= maxLength && steps < maxSteps; capLen++) {
+    let changed = true;
+    while (changed && steps < maxSteps) {
+      changed = false;
+      for (const prod of orderedProductions) {
+        if (steps >= maxSteps) break;
+        if (prod.right.length === 0) {
+          if (capLen === 0) {
+            steps++;
+            if (addDerived(prod.left, [])) changed = true;
           }
-          partials = next;
-        } else {
-          const ntBuckets = buckets.get(sym);
-          if (!ntBuckets || ntBuckets.size === 0) {
-            possible = false;
-            break;
-          }
-          const next: string[][] = [];
-          const sortedLens = [...ntBuckets.keys()].sort((a, b) => a - b);
-          for (const prefix of partials) {
-            for (const len of sortedLens) {
-              if (prefix.length + len > maxLength) break;
-              for (const sub of ntBuckets.get(len)!.values()) {
-                steps++;
-                next.push([...prefix, ...sub]);
+          continue;
+        }
+
+        // Contar terminales fijos: si ya exceden capLen, omitir sin gastar pasos.
+        let fixedTerminals = 0;
+        for (const sym of prod.right) {
+          if (!V.has(sym)) fixedTerminals++;
+        }
+        if (fixedTerminals > capLen) continue;
+
+        let partials: string[][] = [[]];
+        let possible = true;
+
+        for (const sym of prod.right) {
+          if (!V.has(sym)) {
+            const next: string[][] = [];
+            for (const prefix of partials) {
+              if (prefix.length + 1 <= capLen) next.push([...prefix, sym]);
+            }
+            partials = next;
+          } else {
+            const ntBuckets = buckets.get(sym);
+            if (!ntBuckets || ntBuckets.size === 0) {
+              possible = false;
+              break;
+            }
+            const next: string[][] = [];
+            const sortedLens = [...ntBuckets.keys()].sort((a, b) => a - b);
+            for (const prefix of partials) {
+              for (const len of sortedLens) {
+                if (prefix.length + len > capLen) break;
+                for (const sub of ntBuckets.get(len)!.values()) {
+                  steps++;
+                  next.push([...prefix, ...sub]);
+                  if (next.length >= MAX_PER_BUCKET * 2 || steps >= maxSteps) break;
+                }
                 if (next.length >= MAX_PER_BUCKET * 2 || steps >= maxSteps) break;
               }
               if (next.length >= MAX_PER_BUCKET * 2 || steps >= maxSteps) break;
             }
-            if (next.length >= MAX_PER_BUCKET * 2 || steps >= maxSteps) break;
+            partials = next;
           }
-          partials = next;
+          if (partials.length === 0 || steps >= maxSteps) {
+            possible = false;
+            break;
+          }
         }
-        if (partials.length === 0 || steps >= maxSteps) {
-          possible = false;
-          break;
-        }
-      }
 
-      if (!possible) continue;
-      for (const candidate of partials) {
-        if (addDerived(prod.left, candidate)) changed = true;
+        if (!possible) continue;
+        for (const candidate of partials) {
+          if (addDerived(prod.left, candidate)) changed = true;
+        }
       }
     }
   }
@@ -185,7 +208,7 @@ function generateFromCFG(
 
 /**
  * Genera cadenas válidas w ∈ L(G) en orden determinista por longitud.
- * Respeta el tope `maxSteps` (default MAX_STEPS) para evitar bloqueos.
+ * Respeta el tope `maxSteps` (default 2500 para GLC / MAX_STEPS para AFD) para evitar bloqueos.
  */
 export function generateValidStrings(
   grammar: Grammar,
@@ -199,7 +222,13 @@ export function generateValidStrings(
   const checker = createMembershipChecker(grammar, { pda: options.pda });
   const raw = checker.dfa
     ? generateFromDFA(checker.dfa, maxLength, validCount, includeEmpty, maxSteps)
-    : generateFromCFG(grammar, maxLength, validCount, includeEmpty, maxSteps);
+    : generateFromCFG(
+        grammar,
+        maxLength,
+        validCount,
+        includeEmpty,
+        options.maxSteps ?? Math.max(MAX_STEPS, 2500),
+      );
 
   return raw
     .filter((syms) => checker.accepts(syms))

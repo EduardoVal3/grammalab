@@ -97,7 +97,7 @@ Implementado como paquete compartido **`@grammalab/formal-engine`** (TypeScript 
 - **Explicación didáctica de errores (`EXPLAIN_ERROR`):** Traduce el `diagnosticJson` del motor formal a una explicación clara en español con ejemplos análogos.
 - **Chat contextual (`CHAT`):** Panel lateral acotado al ejercicio o gramática activa (historial compacto de los últimos turnos).
 - **Proveedores gratuitos (0 USD, sin tarjeta de crédito):**
-  1. **Principal:** **Google AI Studio — Gemini API (Nivel Gratuito)** usando `@google/genai` con modelos de la familia **Gemini Flash / Flash-Lite** (ej. `gemini-2.5-flash` o modelo Flash gratuito vigente; ~10–15 RPM, ~500–1,500 RPD).
+  1. **Principal:** **Google AI Studio — Gemini API (Nivel Gratuito)** usando `@google/genai` con cascada automática de modelos gratuitos de cuota independiente (`gemini-3.5-flash-lite` $\rightarrow$ `gemini-3.1-flash-lite` $\rightarrow$ `gemini-3.5-flash` $\rightarrow$ `gemma-4-26b-a4b-it`, configurable vía `GEMINI_MODELS`) ante HTTP `429`, `503` o timeout.
   2. **Respaldo automático (Fallback):** **Groq Cloud API (Plan Free)** con modelos abiertos de baja latencia (**Llama 3.3 70B Versatile** o **Llama 3.1 8B Instant**, ~30 RPM y 1,000 RPD) ante HTTP `429`, error 5xx o timeout.
   3. **Degradación elegante:** Si ambos proveedores fallan o agotan cuota, responde con una explicación estructurada generada a partir del diagnóstico determinista; la plataforma nunca se bloquea.
 - **Seguridad y control:** Todas las llamadas salen únicamente desde `apps/api/src/assistant`, protegidas con rate limiting (`@nestjs/throttler`), sin exponer API keys ni enviar datos personales a proveedores externos.
@@ -213,8 +213,8 @@ Prefijo global: `/api`. Todas las respuestas de error siguen el formato estánda
 | Grupo | Método y Ruta | Auth | Descripción |
 | :--- | :--- | :--- | :--- |
 | **Salud** | `GET /api/health` | Pública | Retorna `{ status: "ok", db: "connected", timestamp }` (útil para verificar despliegue y *cold start*). |
-| **Auth** | `POST /api/auth/register` | Pública | Crea cuenta (`name`, `email`, `password`) y retorna `{ accessToken, user }`. |
-| **Auth** | `POST /api/auth/login` | Pública | Valida credenciales y retorna `{ accessToken, user }`. |
+| **Auth** | `POST /api/auth/register` | Pública | Crea cuenta (`name`, `email`, `password`, opcional `sessionKey` en body o header `x-session-key`), migra intentos/interacciones de invitado al nuevo usuario y retorna `{ accessToken, user, migratedAttempts }`. |
+| **Auth** | `POST /api/auth/login` | Pública | Valida credenciales (acepta `sessionKey` opcional en body o header `x-session-key` para migrar progreso de invitado) y retorna `{ accessToken, user, migratedAttempts }`. |
 | **Auth** | `GET /api/auth/me` | JWT | Retorna perfil del usuario autenticado. |
 | **Gramáticas** | `GET /api/grammars` | Opcional | Lista plantillas oficiales + gramáticas públicas (+ privadas propias si hay JWT). |
 | **Gramáticas** | `GET /api/grammars/:id` | Opcional | Obtiene detalle completo de una gramática. |
@@ -223,7 +223,7 @@ Prefijo global: `/api`. Todas las respuestas de error siguen el formato estánda
 | **Gramáticas** | `DELETE /api/grammars/:id` | JWT (dueño) | Elimina una gramática propia (no permite borrar plantillas oficiales). |
 | **Gramáticas** | `POST /api/grammars/validate` | Pública | Valida sintaxis y clasifica Tipo 3 / Tipo 2 sin persistir. |
 | **Gramáticas** | `POST /api/grammars/simulate` | Pública | Ejecuta simulación AFD/PDA/CYK + diagnóstico determinista sobre `(grammar, input, engine)`. |
-| **Ejercicios** | `GET /api/exercises` | Pública | Lista ejercicios filtrables por `mode`, `difficulty` y `grammarType`. |
+| **Ejercicios** | `GET /api/exercises` | Opcional | Lista ejercicios filtrables por `mode`, `difficulty`, `grammarType` y `grammarId` (incluyendo gramáticas privadas propias si hay JWT); oculta `grammar.type` (`null`) en ejercicios `CLASSIFICATION` para no revelar la respuesta antes de evaluar. |
 | **Ejercicios** | `POST /api/exercises/generate` | Pública | Genera dinámicamente un ejercicio parametrizado y lo valida con `formal-engine`. |
 | **Ejercicios** | `POST /api/exercises/:id/evaluate` | Opcional | Evalúa determinísticamente la respuesta, genera diagnóstico/contraejemplo y guarda intento. |
 | **Ejercicios** | `GET /api/exercises/progress` | Opcional | Retorna resumen de aciertos, racha e historial por usuario JWT o `sessionKey`. |

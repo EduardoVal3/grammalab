@@ -1,45 +1,58 @@
-import { apiRequest } from '../../api/client';
-import type { SessionUser } from '../../context/SessionContext';
+import { apiRequest, getOrCreateSessionKey } from '../../api/client';
 
-export interface LoginPayload {
+export interface AuthUserProfile {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface AuthSuccessResponse {
+  user: AuthUserProfile;
+  accessToken: string;
+  migratedAttempts?: number;
+}
+
+export interface LoginCredentials {
   email: string;
   password: string;
 }
 
-export interface RegisterPayload {
+export interface RegisterCredentials {
   name: string;
   email: string;
   password: string;
 }
 
-export interface AuthResponse {
-  accessToken: string;
-  user: SessionUser;
-}
-
-export async function registerUser(
-  payload: RegisterPayload
-): Promise<AuthResponse> {
-  return apiRequest<AuthResponse>('/auth/register', {
+export function loginRequest(credentials: LoginCredentials): Promise<AuthSuccessResponse> {
+  return apiRequest<AuthSuccessResponse>('/auth/login', {
     method: 'POST',
-    body: JSON.stringify({
-      name: payload.name.trim(),
-      email: payload.email.trim().toLowerCase(),
-      password: payload.password,
-    }),
+    skipAuth: true,
+    body: {
+      email: credentials.email.trim(),
+      password: credentials.password,
+      sessionKey: getOrCreateSessionKey(),
+    },
   });
 }
 
-export async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
-  return apiRequest<AuthResponse>('/auth/login', {
+export function registerRequest(
+  credentials: RegisterCredentials,
+): Promise<AuthSuccessResponse> {
+  return apiRequest<AuthSuccessResponse>('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({
-      email: payload.email.trim().toLowerCase(),
-      password: payload.password,
-    }),
+    skipAuth: true,
+    body: {
+      name: credentials.name.trim(),
+      email: credentials.email.trim(),
+      password: credentials.password,
+      sessionKey: getOrCreateSessionKey(),
+    },
   });
 }
 
-export async function fetchCurrentUser(): Promise<SessionUser> {
-  return apiRequest<SessionUser>('/auth/me');
+export function fetchCurrentUser(): Promise<AuthUserProfile> {
+  return apiRequest<AuthUserProfile>('/auth/me', {
+    method: 'GET',
+  });
 }

@@ -1,0 +1,533 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T16:20:36.207Z",
+  "title": "Design System: GrammaLab",
+  "seededFrom": {
+    "world": "kinetic-sculpture-automata-crank-paper-menagerie",
+    "seed": "ad34c67acfbb7f9d"
+  },
+  "extensions": {
+    "colorMeta": {
+      "crimson-fold": {
+        "role": "primary",
+        "displayName": "Crimson Fold",
+        "canonical": "oklch(47.4% 0.166 28)",
+        "tonalRamp": [
+          "oklch(18% 0.06 28)",
+          "oklch(28% 0.113 28)",
+          "oklch(38% 0.149 28)",
+          "oklch(50% 0.166 28)",
+          "oklch(62% 0.159 28)",
+          "oklch(74% 0.129 28)",
+          "oklch(86% 0.08 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "crimson-deep": {
+        "role": "primary",
+        "displayName": "Crimson Deep",
+        "canonical": "oklch(38.4% 0.135 28)",
+        "tonalRamp": [
+          "oklch(18% 0.057 28)",
+          "oklch(28% 0.092 28)",
+          "oklch(38% 0.122 28)",
+          "oklch(50% 0.135 28)",
+          "oklch(62% 0.13 28)",
+          "oklch(74% 0.105 28)",
+          "oklch(86% 0.065 28)",
+          "oklch(95% 0.03 28)"
+        ]
+      },
+      "crimson-bright": {
+        "role": "primary",
+        "displayName": "Crimson Bright",
+        "canonical": "oklch(52.4% 0.176 27)",
+        "tonalRamp": [
+          "oklch(18% 0.06 27)",
+          "oklch(28% 0.119 27)",
+          "oklch(38% 0.158 27)",
+          "oklch(50% 0.176 27)",
+          "oklch(62% 0.169 27)",
+          "oklch(74% 0.137 27)",
+          "oklch(86% 0.084 27)",
+          "oklch(95% 0.03 27)"
+        ]
+      },
+      "crimson-tint": {
+        "role": "primary",
+        "displayName": "Crimson Tint",
+        "canonical": "oklch(92.0% 0.024 27)",
+        "tonalRamp": [
+          "oklch(18% 0.01 27)",
+          "oklch(28% 0.016 27)",
+          "oklch(38% 0.021 27)",
+          "oklch(50% 0.024 27)",
+          "oklch(62% 0.023 27)",
+          "oklch(74% 0.018 27)",
+          "oklch(86% 0.011 27)",
+          "oklch(95% 0.005 27)"
+        ]
+      },
+      "forest-accept": {
+        "role": "secondary",
+        "displayName": "Forest Accept",
+        "canonical": "oklch(40.0% 0.076 158)",
+        "tonalRamp": [
+          "oklch(18% 0.032 158)",
+          "oklch(28% 0.052 158)",
+          "oklch(38% 0.069 158)",
+          "oklch(50% 0.076 158)",
+          "oklch(62% 0.073 158)",
+          "oklch(74% 0.059 158)",
+          "oklch(86% 0.037 158)",
+          "oklch(95% 0.017 158)"
+        ]
+      },
+      "forest-tint": {
+        "role": "secondary",
+        "displayName": "Forest Tint",
+        "canonical": "oklch(92.6% 0.020 160)",
+        "tonalRamp": [
+          "oklch(18% 0.008 160)",
+          "oklch(28% 0.014 160)",
+          "oklch(38% 0.018 160)",
+          "oklch(50% 0.02 160)",
+          "oklch(62% 0.019 160)",
+          "oklch(74% 0.016 160)",
+          "oklch(86% 0.01 160)",
+          "oklch(95% 0.004 160)"
+        ]
+      },
+      "kraft-base": {
+        "role": "neutral",
+        "displayName": "Warm Kraft Board",
+        "canonical": "oklch(76.3% 0.047 78)",
+        "tonalRamp": [
+          "oklch(18% 0.02 78)",
+          "oklch(28% 0.032 78)",
+          "oklch(38% 0.042 78)",
+          "oklch(50% 0.047 78)",
+          "oklch(62% 0.045 78)",
+          "oklch(74% 0.037 78)",
+          "oklch(86% 0.023 78)",
+          "oklch(95% 0.01 78)"
+        ]
+      },
+      "kraft-light": {
+        "role": "neutral",
+        "displayName": "Light Kraft Relief",
+        "canonical": "oklch(81.5% 0.041 79)",
+        "tonalRamp": [
+          "oklch(18% 0.017 79)",
+          "oklch(28% 0.028 79)",
+          "oklch(38% 0.037 79)",
+          "oklch(50% 0.041 79)",
+          "oklch(62% 0.04 79)",
+          "oklch(74% 0.032 79)",
+          "oklch(86% 0.02 79)",
+          "oklch(95% 0.009 79)"
+        ]
+      },
+      "kraft-deep": {
+        "role": "neutral",
+        "displayName": "Deep Kraft Band",
+        "canonical": "oklch(69.2% 0.054 77)",
+        "tonalRamp": [
+          "oklch(18% 0.023 77)",
+          "oklch(28% 0.037 77)",
+          "oklch(38% 0.049 77)",
+          "oklch(50% 0.054 77)",
+          "oklch(62% 0.052 77)",
+          "oklch(74% 0.042 77)",
+          "oklch(86% 0.026 77)",
+          "oklch(95% 0.012 77)"
+        ]
+      },
+      "kraft-seam": {
+        "role": "neutral",
+        "displayName": "Kraft Seam",
+        "canonical": "oklch(52.4% 0.052 75)",
+        "tonalRamp": [
+          "oklch(18% 0.022 75)",
+          "oklch(28% 0.035 75)",
+          "oklch(38% 0.047 75)",
+          "oklch(50% 0.052 75)",
+          "oklch(62% 0.05 75)",
+          "oklch(74% 0.041 75)",
+          "oklch(86% 0.025 75)",
+          "oklch(95% 0.011 75)"
+        ]
+      },
+      "kraft-rule": {
+        "role": "neutral",
+        "displayName": "Kraft Rule",
+        "canonical": "oklch(33.3% 0.036 71 / 0.38)",
+        "tonalRamp": [
+          "oklch(18% 0.015 71)",
+          "oklch(28% 0.025 71)",
+          "oklch(38% 0.033 71)",
+          "oklch(50% 0.036 71)",
+          "oklch(62% 0.035 71)",
+          "oklch(74% 0.028 71)",
+          "oklch(86% 0.017 71)",
+          "oklch(95% 0.008 71)"
+        ]
+      },
+      "pulp-bright": {
+        "role": "neutral",
+        "displayName": "Bright Pulp Stock",
+        "canonical": "oklch(97.0% 0.011 90)",
+        "tonalRamp": [
+          "oklch(18% 0.005 90)",
+          "oklch(28% 0.008 90)",
+          "oklch(38% 0.01 90)",
+          "oklch(50% 0.011 90)",
+          "oklch(62% 0.011 90)",
+          "oklch(74% 0.009 90)",
+          "oklch(86% 0.005 90)",
+          "oklch(95% 0.002 90)"
+        ]
+      },
+      "pulp-base": {
+        "role": "neutral",
+        "displayName": "Standard Pulp Sheet",
+        "canonical": "oklch(94.4% 0.013 87)",
+        "tonalRamp": [
+          "oklch(18% 0.005 87)",
+          "oklch(28% 0.009 87)",
+          "oklch(38% 0.011 87)",
+          "oklch(50% 0.013 87)",
+          "oklch(62% 0.012 87)",
+          "oklch(74% 0.01 87)",
+          "oklch(86% 0.006 87)",
+          "oklch(95% 0.003 87)"
+        ]
+      },
+      "pulp-shaded": {
+        "role": "neutral",
+        "displayName": "Shaded Pulp Stock",
+        "canonical": "oklch(89.1% 0.020 80)",
+        "tonalRamp": [
+          "oklch(18% 0.008 80)",
+          "oklch(28% 0.013 80)",
+          "oklch(38% 0.018 80)",
+          "oklch(50% 0.02 80)",
+          "oklch(62% 0.019 80)",
+          "oklch(74% 0.015 80)",
+          "oklch(86% 0.009 80)",
+          "oklch(95% 0.004 80)"
+        ]
+      },
+      "pulp-crease": {
+        "role": "neutral",
+        "displayName": "Pulp Crease",
+        "canonical": "oklch(82.7% 0.027 82)",
+        "tonalRamp": [
+          "oklch(18% 0.011 82)",
+          "oklch(28% 0.018 82)",
+          "oklch(38% 0.024 82)",
+          "oklch(50% 0.027 82)",
+          "oklch(62% 0.026 82)",
+          "oklch(74% 0.021 82)",
+          "oklch(86% 0.013 82)",
+          "oklch(95% 0.006 82)"
+        ]
+      },
+      "ink-charcoal": {
+        "role": "neutral",
+        "displayName": "Letterpress Charcoal",
+        "canonical": "oklch(23.3% 0.009 75)",
+        "tonalRamp": [
+          "oklch(18% 0.004 75)",
+          "oklch(28% 0.006 75)",
+          "oklch(38% 0.008 75)",
+          "oklch(50% 0.009 75)",
+          "oklch(62% 0.008 75)",
+          "oklch(74% 0.007 75)",
+          "oklch(86% 0.004 75)",
+          "oklch(95% 0.002 75)"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Charcoal Ink",
+        "canonical": "oklch(29.1% 0.020 70)",
+        "tonalRamp": [
+          "oklch(18% 0.008 70)",
+          "oklch(28% 0.013 70)",
+          "oklch(38% 0.018 70)",
+          "oklch(50% 0.02 70)",
+          "oklch(62% 0.019 70)",
+          "oklch(74% 0.015 70)",
+          "oklch(86% 0.009 70)",
+          "oklch(95% 0.004 70)"
+        ]
+      },
+      "ink-subtle": {
+        "role": "neutral",
+        "displayName": "Subtle Umber Ink",
+        "canonical": "oklch(38.7% 0.028 71)",
+        "tonalRamp": [
+          "oklch(18% 0.012 71)",
+          "oklch(28% 0.019 71)",
+          "oklch(38% 0.025 71)",
+          "oklch(50% 0.028 71)",
+          "oklch(62% 0.027 71)",
+          "oklch(74% 0.022 71)",
+          "oklch(86% 0.013 71)",
+          "oklch(95% 0.006 71)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Condensed uppercase letterpress hero headline only (3.25rem mobile to 4.75rem desktop)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Condensed uppercase section headings, ledger titles (1.75rem), and modal dialog headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Bold Archivo sub-headings inside pulp sheets and official grammar template names."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Spanish editorial prose, diagnostic explanations, exercise prompts, and Socratic tutor guidance (max 46ch–62ch)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Die-cut buttons, navigation tabs, plate tabs, Chomsky classification tags, and verdict seals."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Tabular formal notation: grammar tuples, productions, input tape cells, state discs (q₀–q₂), stack depth, step stops, and brand wordmark."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-tab",
+        "value": "2px 4px 8px rgba(30, 21, 10, 0.28), 0 1px 2px rgba(30, 21, 10, 0.2), inset 0 1px 0 rgba(255, 253, 247, 0.78), inset 0 -1px 0 rgba(96, 77, 53, 0.34)",
+        "purpose": "Small die-cut paper elements resting on kraft board: nav tabs, secondary buttons, plate tabs, tape cells, slotted inputs, and step bar."
+      },
+      {
+        "name": "shadow-sheet",
+        "value": "4px 9px 18px rgba(30, 21, 10, 0.26), 1px 2px 4px rgba(30, 21, 10, 0.18), inset 0 1px 0 rgba(255, 253, 247, 0.8), inset 0 -1px 0 rgba(102, 82, 56, 0.28)",
+        "purpose": "Full pulp working sheets, official grammar ledgers, diagnostic sheets, modal dialogs, and mobile drawer."
+      },
+      {
+        "name": "shadow-box",
+        "value": "6px 12px 24px rgba(28, 19, 9, 0.34), 2px 4px 8px rgba(28, 19, 9, 0.22), inset 0 1px 0 rgba(255, 247, 232, 0.45), inset 0 -2px 0 rgba(86, 67, 43, 0.36)",
+        "purpose": "Raised kraft cardstock relief shadowbox housing live automaton diagrams and bellows chutes."
+      },
+      {
+        "name": "shadow-plinth",
+        "value": "0 10px 20px rgba(26, 17, 8, 0.38), 0 3px 6px rgba(26, 17, 8, 0.24), inset 0 1px 0 rgba(255, 246, 228, 0.52), inset 0 -3px 0 rgba(74, 56, 35, 0.44)",
+        "purpose": "Overhanging 3D cardstock transport shelf carrying the rotary crank and playback controls."
+      },
+      {
+        "name": "shadow-recess",
+        "value": "inset 2px 3px 7px rgba(30, 21, 10, 0.34), inset -1px -1px 0 rgba(255, 246, 228, 0.48)",
+        "purpose": "Carved recessed input fields inside modal dialogs and Operate-mode grammar editors."
+      },
+      {
+        "name": "shadow-crimson",
+        "value": "3px 6px 14px rgba(64, 13, 10, 0.38), 0 1px 3px rgba(30, 21, 10, 0.26), inset 0 1px 0 rgba(255, 200, 194, 0.32), inset 0 -2px 0 rgba(78, 13, 11, 0.56)",
+        "purpose": "Active crimson cardstock folds: primary buttons, active nav tab, brand emblem plate, active tape cell, and active DFA state disc."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-paper",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Crisp paper-fold deceleration curve with zero rubbery overshoot."
+      },
+      {
+        "name": "duration-fast",
+        "value": "150ms",
+        "purpose": "Tactile button/tab hover and 1px press depression feedback."
+      },
+      {
+        "name": "duration-state",
+        "value": "200ms–300ms",
+        "purpose": "Live tape cell elevation, rotary crank glide/rotation, and DFA state disc transitions."
+      },
+      {
+        "name": "duration-pleat",
+        "value": "280ms–320ms",
+        "purpose": "Concertina bellows pleat unfold animation (pleatUnfold) and 3D stack transition."
+      },
+      {
+        "name": "duration-autoplay",
+        "value": "900ms",
+        "purpose": "Automatic step-by-step playback tick interval during automaton demonstration."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global prefers-reduced-motion override collapsing animations, transitions, and smooth scrolling."
+      }
+    ],
+    "breakpoints": [
+      { "name": "min-viewport", "value": "320px" },
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container-header", "value": "1320px" },
+      { "name": "container-board", "value": "1340px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Riveted)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Flagship crimson cardstock CTA with a left die-cut notch and riveted kraft ear.",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\"><span aria-hidden=\"true\" class=\"ds-notch-left\"></span><span>Probar simulador</span><span aria-hidden=\"true\" class=\"ds-rivet-ear\"><span class=\"ds-rivet-dot\"></span></span></button>",
+      "css": ".ds-btn-primary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-right: 16px; padding: 10px 20px; border-radius: 1px; border: 1px solid var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; box-shadow: var(--shadow-crimson, 3px 6px 14px rgba(64, 13, 10, 0.38), 0 1px 3px rgba(30, 21, 10, 0.26), inset 0 1px 0 rgba(255, 200, 194, 0.32), inset 0 -2px 0 rgba(78, 13, 11, 0.56)); transition: transform 150ms, filter 150ms; } .ds-btn-primary:hover { filter: brightness(1.05); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 2px; } .ds-notch-left { position: absolute; top: 50%; left: -1px; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); border-top: 1px solid rgba(86, 67, 43, 0.55); border-right: 1px solid rgba(86, 67, 43, 0.55); border-bottom: 1px solid rgba(86, 67, 43, 0.55); box-shadow: inset 1px 1px 2px rgba(30, 21, 10, 0.34); pointer-events: none; } .ds-rivet-ear { position: absolute; right: -16px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; border-radius: 0 1px 1px 0; border: 1px solid #745e42; border-left: 0; background-color: #d9c9af; box-shadow: 2px 3px 5px rgba(30, 21, 10, 0.32); pointer-events: none; } .ds-rivet-dot { width: 6px; height: 6px; border-radius: 9999px; background-color: rgba(32, 29, 25, 0.75); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.45); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Die-cut pulp-paper secondary action button with twin side slot notches.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\"><span aria-hidden=\"true\" class=\"ds-sec-notch-l\"></span><span>Comparar L₁ y L₂</span><span aria-hidden=\"true\" class=\"ds-sec-notch-r\"></span></button>",
+      "css": ".ds-btn-secondary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 1px; border: 1px solid rgba(98, 81, 59, 0.45); background-color: var(--pulp-base, #f0ece3); color: var(--ink-charcoal, #201d19); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; box-shadow: var(--shadow-tab, 2px 4px 8px rgba(30, 21, 10, 0.28), 0 1px 2px rgba(30, 21, 10, 0.2), inset 0 1px 0 rgba(255, 253, 247, 0.78), inset 0 -1px 0 rgba(96, 77, 53, 0.34)); transition: transform 150ms, background-color 150ms; } .ds-btn-secondary:hover { background-color: var(--pulp-bright, #f8f5ed); } .ds-btn-secondary:active { transform: translateY(1px); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 2px; } .ds-sec-notch-l, .ds-sec-notch-r { position: absolute; top: 50%; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); pointer-events: none; } .ds-sec-notch-l { left: -1px; border-top: 1px solid rgba(86, 67, 43, 0.55); border-right: 1px solid rgba(86, 67, 43, 0.55); border-bottom: 1px solid rgba(86, 67, 43, 0.55); box-shadow: inset 1px 1px 2px rgba(30, 21, 10, 0.34); } .ds-sec-notch-r { right: -1px; border-top: 1px solid rgba(86, 67, 43, 0.55); border-left: 1px solid rgba(86, 67, 43, 0.55); border-bottom: 1px solid rgba(86, 67, 43, 0.55); box-shadow: inset -1px 1px 2px rgba(30, 21, 10, 0.34); }"
+    },
+    {
+      "name": "Ink Button",
+      "kind": "button",
+      "refersTo": "button-ink",
+      "description": "High-contrast letterpress charcoal button used for key secondary actions seated on pulp sheets.",
+      "html": "<button type=\"button\" class=\"ds-btn-ink\"><span aria-hidden=\"true\" class=\"ds-ink-notch-l\"></span><span>Abrir comparativa completa</span><span aria-hidden=\"true\" class=\"ds-ink-notch-r\"></span></button>",
+      "css": ".ds-btn-ink { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 20px; border-radius: 1px; border: 1px solid rgba(0, 0, 0, 0.65); background-color: var(--ink-charcoal, #201d19); color: var(--pulp-bright, #f8f5ed); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.01em; cursor: pointer; box-shadow: var(--shadow-tab, 2px 4px 8px rgba(30, 21, 10, 0.28), 0 1px 2px rgba(30, 21, 10, 0.2), inset 0 1px 0 rgba(255, 253, 247, 0.78), inset 0 -1px 0 rgba(96, 77, 53, 0.34)); transition: transform 150ms, background-color 150ms; } .ds-btn-ink:hover { background-color: #312c26; } .ds-btn-ink:active { transform: translateY(1px); } .ds-btn-ink:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 2px; } .ds-ink-notch-l, .ds-ink-notch-r { position: absolute; top: 50%; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); pointer-events: none; } .ds-ink-notch-l { left: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-left: 0; } .ds-ink-notch-r { right: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-right: 0; }"
+    },
+    {
+      "name": "Slotted String Input",
+      "kind": "input",
+      "refersTo": "input-slotted",
+      "description": "Die-cut pulp-paper bar with inline prefix label and tabular monospace string input.",
+      "html": "<div class=\"ds-input-wrap\"><span aria-hidden=\"true\" class=\"ds-in-notch-l\"></span><span aria-hidden=\"true\" class=\"ds-in-notch-r\"></span><label for=\"ds-str\" class=\"ds-input-label\">Cadena:</label><input id=\"ds-str\" type=\"text\" value=\"aab\" placeholder=\"aab o (())\" class=\"ds-input-field\" /></div>",
+      "css": ".ds-input-wrap { position: relative; display: flex; align-items: center; max-width: 420px; padding: 10px 16px; border-radius: 1px; border: 1px solid rgba(98, 81, 59, 0.45); background-color: var(--pulp-base, #f0ece3); box-shadow: var(--shadow-tab, 2px 4px 8px rgba(30, 21, 10, 0.28), 0 1px 2px rgba(30, 21, 10, 0.2), inset 0 1px 0 rgba(255, 253, 247, 0.78), inset 0 -1px 0 rgba(96, 77, 53, 0.34)); } .ds-input-wrap:focus-within { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 0; } .ds-input-label { margin-right: 8px; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; color: var(--ink-muted, #322a21); } .ds-input-field { width: 100%; border: 0; background: transparent; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 700; color: var(--ink-charcoal, #201d19); caret-color: var(--crimson-fold, #a52420); outline: none; } .ds-input-field::placeholder { font-weight: 400; color: var(--ink-subtle, #4e4234); } .ds-in-notch-l, .ds-in-notch-r { position: absolute; top: 50%; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); pointer-events: none; } .ds-in-notch-l { left: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-left: 0; } .ds-in-notch-r { right: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-right: 0; }"
+    },
+    {
+      "name": "Die-Cut Navigation Strip",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "Connected cardstock tab strip where the active route lifts vertically in Crimson Fold with a top cut-out notch.",
+      "html": "<nav aria-label=\"Navegación principal\" class=\"ds-nav\"><a href=\"#inicio\" aria-current=\"page\" class=\"ds-nav-tab ds-nav-tab-active\"><span aria-hidden=\"true\" class=\"ds-nav-top-notch\"></span>Inicio</a><a href=\"#comparativa\" class=\"ds-nav-tab\">Comparativa</a><a href=\"#constructor\" class=\"ds-nav-tab\">Constructor</a><a href=\"#simulador\" class=\"ds-nav-tab\">Simulador</a><a href=\"#ejercicios\" class=\"ds-nav-tab ds-nav-tab-last\">Ejercicios<span aria-hidden=\"true\" class=\"ds-nav-end-notch\"></span></a></nav>",
+      "css": ".ds-nav { display: inline-flex; align-items: stretch; font-family: var(--font-sans, Archivo, system-ui, sans-serif); } .ds-nav-tab { position: relative; display: flex; align-items: center; padding: 8px 16px; border: 1px solid rgba(98, 81, 59, 0.45); border-left-width: 0; background-color: var(--pulp-base, #f0ece3); color: var(--ink-muted, #322a21); font-size: 0.875rem; font-weight: 600; text-decoration: none; box-shadow: var(--shadow-tab, 2px 4px 8px rgba(30, 21, 10, 0.28)); transition: background-color 150ms, color 150ms; } .ds-nav-tab:first-child { border-left-width: 1px; } .ds-nav-tab:hover { background-color: var(--pulp-bright, #f8f5ed); color: var(--ink-charcoal, #201d19); } .ds-nav-tab:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 2px; z-index: 2; } .ds-nav-tab-active { z-index: 1; margin: -4px 0; padding: 10px 16px; border-color: var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); box-shadow: var(--shadow-crimson, 3px 6px 14px rgba(64, 13, 10, 0.38)); } .ds-nav-tab-active:hover { background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); } .ds-nav-top-notch { position: absolute; top: -1px; left: 50%; width: 14px; height: 5px; transform: translateX(-50%); background-color: var(--kraft-base, #c3af91); border: 1px solid rgba(86, 67, 43, 0.55); border-top: 0; } .ds-nav-end-notch { position: absolute; top: 50%; right: -1px; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); border: 1px solid rgba(86, 67, 43, 0.55); border-right: 0; }"
+    },
+    {
+      "name": "Verdict & Preset Chips",
+      "kind": "chip",
+      "refersTo": "chip-accept",
+      "description": "Deterministic accepted/rejected verdict seals alongside selectable monospace test-string chips.",
+      "html": "<div class=\"ds-chip-row\"><span class=\"ds-chip-accept\"><svg viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\" class=\"ds-chip-ico\"><path d=\"M4.5 10.5L8.2 14.2L15.8 6.2\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"square\"/></svg>Aceptada</span><span class=\"ds-chip-reject\"><svg viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\" class=\"ds-chip-ico\"><path d=\"M10 3.5L17 16H3L10 3.5Z\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"miter\"/><path d=\"M10 8V11.5M10 13.7V14.2\" stroke=\"currentColor\" stroke-width=\"1.8\"/></svg>Rechazada</span><button type=\"button\" class=\"ds-chip-preset ds-chip-preset-on\">aab</button><button type=\"button\" class=\"ds-chip-preset\">((()))</button></div>",
+      "css": ".ds-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-chip-ico { width: 14px; height: 14px; } .ds-chip-accept, .ds-chip-reject { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 1px; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; } .ds-chip-accept { border: 1px solid rgba(27, 84, 56, 0.55); background-color: var(--forest-tint, #dcebe2); color: var(--forest-accept, #1b5438); } .ds-chip-reject { border: 1px solid rgba(165, 36, 32, 0.6); background-color: var(--crimson-tint, #f4dfdc); color: var(--crimson-deep, #7c1815); } .ds-chip-preset { padding: 4px 10px; border-radius: 1px; border: 1px solid rgba(124, 102, 72, 0.6); background-color: var(--pulp-base, #f0ece3); color: var(--ink-charcoal, #201d19); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: background-color 150ms; } .ds-chip-preset:hover { background-color: var(--pulp-bright, #f8f5ed); } .ds-chip-preset:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 2px; } .ds-chip-preset-on { border-color: var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); } .ds-chip-preset-on:hover { background-color: var(--crimson-fold, #a52420); }"
+    },
+    {
+      "name": "Pulp Ledger Sheet",
+      "kind": "card",
+      "refersTo": "sheet-ledger",
+      "description": "Top-notched Bright Pulp sheet with charcoal header rule, Chomsky tags, and hairline-divided formal grammar rows.",
+      "html": "<aside class=\"ds-ledger\"><span aria-hidden=\"true\" class=\"ds-ledger-notch\"></span><div class=\"ds-ledger-head\"><h2 class=\"ds-ledger-title\">Plantillas oficiales</h2><a href=\"#constructor\" class=\"ds-ledger-link\">Ver biblioteca</a></div><a href=\"#simulador\" class=\"ds-ledger-row\"><div><div class=\"ds-ledger-meta\"><span class=\"ds-ledger-name\">L₁ · Terminación ab</span><span class=\"ds-ledger-tag\">Tipo 3 · Regular</span></div><p class=\"ds-ledger-formula\">S → aS | bS | aA, A → bB, B → ε</p></div><svg viewBox=\"0 0 20 20\" fill=\"none\" aria-hidden=\"true\" class=\"ds-ledger-arrow\"><path d=\"M4 10H15.5M11.5 5.5L16 10L11.5 14.5\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"square\"/></svg></a></aside>",
+      "css": ".ds-ledger { position: relative; max-width: 440px; padding: 24px; border-radius: 1px; border: 1px solid rgba(102, 85, 62, 0.48); background-color: var(--pulp-bright, #f8f5ed); color: var(--ink-charcoal, #201d19); box-shadow: var(--shadow-sheet, 4px 9px 18px rgba(30, 21, 10, 0.26), 1px 2px 4px rgba(30, 21, 10, 0.18), inset 0 1px 0 rgba(255, 253, 247, 0.8), inset 0 -1px 0 rgba(102, 82, 56, 0.28)); } .ds-ledger-notch { position: absolute; top: -1px; left: 50%; width: 14px; height: 5px; transform: translateX(-50%); background-color: var(--kraft-base, #c3af91); border: 1px solid rgba(86, 67, 43, 0.55); border-top: 0; } .ds-ledger-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid rgba(32, 29, 25, 0.8); } .ds-ledger-title { margin: 0; font-family: var(--font-display, Staatliches, Archivo, sans-serif); font-size: 1.75rem; font-weight: 400; letter-spacing: 0.02em; line-height: 1.03; text-transform: uppercase; } .ds-ledger-link { font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; color: var(--crimson-deep, #7c1815); text-decoration: none; } .ds-ledger-link:hover { text-decoration: underline; } .ds-ledger-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--kraft-rule, rgba(66, 51, 33, 0.38)); text-decoration: none; color: inherit; transition: background-color 150ms; } .ds-ledger-row:hover { background-color: rgba(195, 175, 145, 0.2); } .ds-ledger-row:hover .ds-ledger-name, .ds-ledger-row:hover .ds-ledger-arrow { color: var(--crimson-fold, #a52420); } .ds-ledger-row:hover .ds-ledger-arrow { transform: translateX(2px); } .ds-ledger-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .ds-ledger-name { font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.875rem; font-weight: 700; color: var(--ink-charcoal, #201d19); } .ds-ledger-tag { padding: 2px 6px; border-radius: 1px; border: 1px solid rgba(124, 102, 72, 0.5); background-color: var(--pulp-shaded, #e2dacd); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.6875rem; font-weight: 600; } .ds-ledger-formula { margin: 4px 0 0; font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 0.75rem; color: var(--ink-muted, #322a21); } .ds-ledger-arrow { width: 16px; height: 16px; margin-top: 4px; color: var(--ink-muted, #322a21); transition: transform 150ms, color 150ms; }"
+    },
+    {
+      "name": "Plate Tab & Step Controller",
+      "kind": "custom",
+      "refersTo": "plate-tab",
+      "description": "Die-cut automaton plate tab paired with the slotted step-playback controller strip.",
+      "html": "<div class=\"ds-ctrl-group\"><div class=\"ds-plate-tab\"><span aria-hidden=\"true\" class=\"ds-pt-l\"></span><span>L₁ · AFD (Tipo 3)</span><span aria-hidden=\"true\" class=\"ds-pt-r\"></span></div><div class=\"ds-step-bar\"><span aria-hidden=\"true\" class=\"ds-pt-l\"></span><span aria-hidden=\"true\" class=\"ds-pt-r\"></span><button type=\"button\" aria-label=\"Reproducir\" class=\"ds-step-ico\"><svg viewBox=\"0 0 20 20\" fill=\"none\" width=\"14\" height=\"14\"><path d=\"M6 4.5L15.5 10L6 15.5V4.5Z\" fill=\"currentColor\"/></svg></button><span class=\"ds-step-lbl\">Paso</span><button type=\"button\" class=\"ds-step-num\">1</button><button type=\"button\" class=\"ds-step-num\">2</button><button type=\"button\" class=\"ds-step-num ds-step-num-on\">3</button><button type=\"button\" class=\"ds-step-adv\">Avanzar</button><button type=\"button\" aria-label=\"Reiniciar\" class=\"ds-step-ico\"><svg viewBox=\"0 0 20 20\" fill=\"none\" width=\"14\" height=\"14\"><path d=\"M4.5 9.5A5.5 5.5 0 1 1 6 13.4M4.5 5V9.5H9\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"square\"/></svg></button></div></div>",
+      "css": ".ds-ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .ds-plate-tab, .ds-step-bar { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: 1px; border: 1px solid rgba(98, 81, 59, 0.45); background-color: var(--pulp-base, #f0ece3); color: var(--ink-charcoal, #201d19); box-shadow: var(--shadow-tab, 2px 4px 8px rgba(30, 21, 10, 0.28)); } .ds-plate-tab { padding: 6px 20px; font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; } .ds-step-bar { padding: 6px 12px; } .ds-pt-l, .ds-pt-r { position: absolute; top: 50%; width: 5px; height: 9px; transform: translateY(-50%); background-color: var(--kraft-base, #c3af91); pointer-events: none; } .ds-pt-l { left: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-left: 0; } .ds-pt-r { right: -1px; border: 1px solid rgba(86, 67, 43, 0.55); border-right: 0; } .ds-step-lbl, .ds-step-num { font-family: var(--font-mono, 'JetBrains Mono', monospace); font-variant-numeric: tabular-nums; font-size: 0.75rem; font-weight: 700; } .ds-step-ico, .ds-step-num, .ds-step-adv { border: 0; border-radius: 1px; background: transparent; cursor: pointer; color: var(--ink-charcoal, #201d19); transition: background-color 150ms, color 150ms; } .ds-step-ico { display: inline-flex; padding: 4px; } .ds-step-num { padding: 2px 6px; } .ds-step-ico:hover, .ds-step-num:hover { background-color: var(--pulp-shaded, #e2dacd); } .ds-step-num-on { background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); } .ds-step-num-on:hover { background-color: var(--crimson-fold, #a52420); } .ds-step-adv { margin-left: 4px; padding: 2px 4px 2px 8px; border-left: 1px solid var(--kraft-rule, rgba(66, 51, 33, 0.38)); font-family: var(--font-sans, Archivo, system-ui, sans-serif); font-size: 0.75rem; font-weight: 700; color: var(--crimson-deep, #7c1815); } .ds-step-adv:hover { color: var(--crimson-fold, #a52420); } .ds-step-ico:focus-visible, .ds-step-num:focus-visible, .ds-step-adv:focus-visible { outline: 2px solid var(--crimson-fold, #a52420); outline-offset: 1px; }"
+    },
+    {
+      "name": "Automaton Stage & Rotary Crank",
+      "kind": "custom",
+      "refersTo": "stage-shadowbox",
+      "description": "Signature kraft relief shadowbox displaying cut-paper DFA state discs, riveted linkage bar, and rotary crank groove.",
+      "html": "<div class=\"ds-stage\"><div class=\"ds-stage-nodes\"><div class=\"ds-disc\">q<sub>1</sub></div><div class=\"ds-link-bar ds-link-active\"><span class=\"ds-link-pin\"></span><span class=\"ds-link-pin\"></span></div><div class=\"ds-disc ds-disc-active\"><span aria-hidden=\"true\" class=\"ds-disc-ring\"></span>q<sub>2</sub></div></div><div class=\"ds-plinth\"><div class=\"ds-groove\"><div class=\"ds-crank-hub\"><span class=\"ds-crank-center\"></span><span class=\"ds-crank-arm\"><span class=\"ds-crank-knob\"></span></span></div></div></div></div>",
+      "css": ".ds-stage { max-width: 360px; border-radius: 1px; border: 1px solid rgba(86, 67, 43, 0.5); background: linear-gradient(155deg, rgba(255, 249, 236, 0.2) 0%, rgba(118, 92, 60, 0.14) 100%), var(--kraft-light, #d1c0a5); box-shadow: var(--shadow-box, 6px 12px 24px rgba(28, 19, 9, 0.34)); } .ds-stage-nodes { display: flex; align-items: center; justify-content: center; padding: 24px; } .ds-disc { position: relative; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 9999px; border: 1px solid rgba(102, 85, 62, 0.44); background-color: var(--pulp-base, #f0ece3); color: var(--ink-charcoal, #201d19); font-family: var(--font-mono, 'JetBrains Mono', monospace); font-size: 1.5rem; font-weight: 700; box-shadow: 5px 9px 16px rgba(28, 19, 9, 0.36); transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); } .ds-disc-active { border-color: var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); color: var(--pulp-bright, #f8f5ed); transform: translateY(-4px) scale(1.05); box-shadow: 7px 13px 22px rgba(38, 14, 10, 0.48); } .ds-disc-ring { position: absolute; inset: 5px; border-radius: 9999px; border: 2px solid rgba(248, 245, 237, 0.9); pointer-events: none; } .ds-link-bar { z-index: 1; display: flex; align-items: center; justify-content: space-between; width: 52px; height: 16px; margin: 0 -6px; padding: 0 6px; border-radius: 9999px; border: 1px solid var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); box-shadow: 2px 4px 8px rgba(92, 16, 13, 0.42); } .ds-link-pin { width: 6px; height: 6px; border-radius: 9999px; background-color: rgba(32, 29, 25, 0.75); } .ds-plinth { margin: 0 -6px; padding: 16px 24px; border: 2px solid #7b6446; background-color: #bca583; box-shadow: var(--shadow-plinth, 0 10px 20px rgba(26, 17, 8, 0.38)); } .ds-groove { position: relative; height: 10px; border-radius: 9999px; background-color: #2b2218; box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.82), 0 1px 0 rgba(255, 248, 232, 0.55); } .ds-crank-hub { position: absolute; left: 55%; top: 50%; width: 34px; height: 34px; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid var(--crimson-deep, #7c1815); background-color: var(--crimson-fold, #a52420); box-shadow: 4px 6px 12px rgba(28, 19, 9, 0.48); } .ds-crank-center { width: 12px; height: 12px; border-radius: 9999px; border: 1px solid #6e583c; background-color: #dfd3be; } .ds-crank-arm { position: absolute; left: 50%; top: 50%; width: 20px; height: 8px; transform-origin: 0% 50%; transform: translateY(-50%) rotate(95deg); border-radius: 0 9999px 9999px 0; border: 1px solid #725b3f; background-color: #dfd0b6; } .ds-crank-knob { position: absolute; right: -6px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); border-radius: 9999px; border: 1px solid var(--crimson-deep, #7c1815); background-color: var(--crimson-bright, #ba302b); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Paper Automaton Workbench",
+    "overview": "GrammaLab treats formal language theory as a physical, hand-cut mechanical workshop rather than a software dashboard. Every surface behaves like matte archival cardstock assembled on a scored kraft cutting mat under a single top-left studio lamp: warm fibrous kraft board forms the structural chassis, crisp cotton-pulp sheets hold formal definitions and diagnostic reasoning, charcoal letterpress ink carries high-contrast mathematical notation, and a single crimson fold marks whatever state, symbol, tab, or crank is live right now.\n\nThis material split exists to serve mathematical truth and legibility in equal measure. On the Persuade-mode portada (`/`), the kraft workbench lets cut-paper state discs (`q₀`, `q₁`, `q₂`), riveted linkage bars, a folded concertina stack, and a rotary crank demonstrate deterministic execution at a glance. Across the Operate-mode laboratory screens (`/comparativa`, `/constructor`, `/simulador`, `/ejercicios`), the exact same world shifts weight toward bright pulp-white working sheets so grammar editors, transition tables, CYK matrices, and Socratic tutor drawers remain razor-sharp on a laptop screen or under a classroom projector.\n\nThe system explicitly rejects generic SaaS card grids, pill-rounded buttons, glossy plastic gradients, dark-mode neon charts, eyebrow kickers, and developer or infrastructure jargon in the visible UI.",
+    "keyCharacteristics": [
+      "Tactile paper strata: Warm kraft-board chassis (`#c3af91`) anchoring bright pulp-white sheets (`#f0ece3` / `#f8f5ed`) and charcoal letterpress ink (`#201d19`).",
+      "Single kinetic accent: Matte crimson (`#a52420`) reserved strictly for live state, active navigation, primary actions, and rejection signals; deep forest green (`#1b5438`) reserved solely for acceptance verdicts and valid minimal corrections.",
+      "Die-cut mechanical geometry: Knife-cut `1px` edges, physical slot notches, riveted button ears, and circular state discs lit from a consistent top-left light source.",
+      "Self-hosted editorial and formal typography: Condensed letterpress uppercase display (`Staatliches`), clean UI sans (`Archivo`), and tabular monospace (`JetBrains Mono`) served locally with zero external font dependencies.",
+      "Projector-grade Operate clarity: Dense formal tables, grammar editors, traces, and Socratic explanations always sit on bright matte pulp stock with generous breathing room and zero nested card clutter."
+    ],
+    "rules": [
+      {
+        "name": "The One Crimson Fold Rule",
+        "body": "Crimson (`#a52420`) occupies at most 10% of any viewport and is reserved exclusively for live execution focus, the active navigation tab, primary calls to action, and rejection diagnostics. Never flood full-width sections or passive containers with crimson.",
+        "section": "colors"
+      },
+      {
+        "name": "The Forest-for-Verdicts Rule",
+        "body": "Forest green (`#1b5438` on `#dcebe2`) appears only to certify deterministic mathematical acceptance, a valid minimal correction, or a completed session action. Never use green for generic marketing buttons, decorative icons, or neutral badges.",
+        "section": "colors"
+      },
+      {
+        "name": "The Pulp-Sheet Work Surface Rule",
+        "body": "On every Operate-mode screen (`/comparativa`, `/constructor`, `/simulador`, `/ejercicios`), dense reading and editing surfaces—grammar editors, instantaneous configuration tables, CYK parse grids, exercise prompts, and Socratic tutor drawers—sit on Bright Pulp (`#f8f5ed`) or Standard Pulp (`#f0ece3`) with Letterpress Charcoal (`#201d19`) ink so every symbol remains effortless to read from the back row of a projected classroom. Kraft board (`#c3af91` / `#d1c0a5`) remains the outer workbench frame and automaton chassis, never the background behind small monospace tables.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Formalism Rule",
+        "body": "Every mathematical tuple, production rule, tape cell, state subscript, stack depth counter, and step number uses `JetBrains Mono` with `tabular-nums` so numbers and symbols never jitter during step-by-step simulation or live playback.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Kicker Rule",
+        "body": "Sections open directly with their `Staatliches` heading—never precede headlines with micro-uppercase eyebrow labels, decorative pills, or numbered section tags.",
+        "section": "typography"
+      },
+      {
+        "name": "The Scored Frame Rule",
+        "body": "Every page lives inside the continuous `1340px` scored kraft board frame with `2px` horizontal seams separating major bands—never float disconnected SaaS hero boxes over empty white space.",
+        "section": "layout"
+      },
+      {
+        "name": "The Single-Task Workbench Rule",
+        "body": "Every Operate-mode route dedicates ≥65% of the desktop viewport to one primary mathematical surface (comparison stage, grammar editor, automaton visualizer, or active exercise sheet), capping visible top-level panels to two columns on `lg` and zero nested cards inside cards.",
+        "section": "layout"
+      },
+      {
+        "name": "The Top-Left Lamp Rule",
+        "body": "Every cast shadow projects downward and to the right with warm umber pigment—never use centered ambient glow, pure black `#000` drop shadows, or reversed bottom-right highlights.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Matte Cardstock Rule",
+        "body": "Surfaces stay strictly matte with paper-grain overlays (`/textures/kraft-board.png` and `/textures/pulp-paper.png`) and `1px` edge bevels; never apply glass blur (`backdrop-filter`), specular plastic shine, or neon outer glows.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Knife-Cut Edge Rule",
+        "body": "Rectangular paper surfaces use `1px` radius (or `0px` on flush seams) and never exceed `2px`; pill shapes (`9999px`) belong strictly to circular automaton states, rivets, linkages, and crank channels—never to text buttons or cards.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do keep every Operate-mode reading, editing, table, and CYK matrix surface on Bright Pulp (`#f8f5ed`) or Standard Pulp (`#f0ece3`) with Letterpress Charcoal (`#201d19`) ink so notation stays crisp on classroom projectors.",
+      "Do reserve Crimson Fold (`#a52420`) strictly for live execution state, active navigation tabs, primary actions, and rejection cues—keeping it under ~10% of the visible screen.",
+      "Do render every formal symbol, tuple, production, tape cell, state subscript, and step number in `JetBrains Mono` with `tabular-nums`.",
+      "Do preserve top-left directional sepia shadows (`--shadow-tab` through `--shadow-plinth`) and `1px` blade-cut corners on rectangular paper pieces, reserving `9999px` circles strictly for state discs, rivets, linkages, and crank channels.",
+      "Do keep all simulation controls, rotary sliders, dialogs, and Socratic hint tabs fully operable by keyboard with visible `2px solid #a52420` focus outlines and `prefers-reduced-motion` compliance.",
+      "Do write all visible UI copy in clear, natural Spanish centered on formal language concepts, with zero technical implementation jargon."
+    ],
+    "donts": [
+      "Don't place dense monospace tables, multi-line grammar editors, or long exercise statements directly on dark textured kraft board (`#af9876` / `#c3af91`).",
+      "Don't introduce generic SaaS 4-card feature rows, nested cards inside cards, pill-rounded buttons (`border-radius > 2px`), glassmorphism (`backdrop-filter`), or dark-mode neon charts.",
+      "Don't add micro-uppercase eyebrow kickers above section headlines, emoji/glyph icons, or external web-font CDN requests.",
+      "Don't use Forest Accept (`#1b5438`) for primary marketing CTAs or neutral decorative badges—it certifies deterministic acceptance and valid corrections only.",
+      "Don't expose internal package names, API keys, database engines, cloud/AI providers, fallback codes, subphase numbers, university/course labels, or fabricated testimonials/metrics anywhere in the UI."
+    ]
+  }
+}

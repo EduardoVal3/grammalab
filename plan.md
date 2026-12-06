@@ -1,6 +1,6 @@
 # plan.md — Plan de Desarrollo por Fases y Reparto del Equipo
 
-> **Tablero vivo del proyecto GrammaLab.** Divide la construcción completa del sistema en **4 Fases y 16 Subfases** repartidas equitativamente (**4 subfases por integrante**, 1 por fase) con fronteras claras para minimizar conflictos en Git.
+> **Tablero vivo del proyecto GrammaLab.** Conserva el historial completo de Fases 1–4.2 (motor formal con 140 pruebas y API endurecida con 32 pruebas), incorpora la **Fase 5** para la reconstrucción SaaS desde cero de `apps/web` bajo `/impeccable` (mundo visual **Autómata de Papel con Manivela**) más ajustes puntuales de experiencia en `apps/api`, y pospone el despliegue gratuito en producción a la **Fase 6** hasta validar todo localmente.
 
 **Leyenda de estados:**
 - `[ ]` Pendiente
@@ -194,8 +194,8 @@ flowchart TD
 
 ---
 
-### FASE 4: Integración Total, Calidad, Seguridad y Despliegue Gratuito
-*Meta: Endurecer el sistema completo, validar cobertura y resiliencia, y dejar GrammaLab desplegado en producción 100 % gratis y listo para presentación.*
+### FASE 4: Calidad del Motor Formal y Seguridad de API
+*Meta: Endurecer el motor determinista y la API antes de la reconstrucción SaaS del frontend y del despliegue gratuito.*
 
 - [x] **Subfase 4.1 — Pruebas Integrales del Motor Formal y Consistencia Cliente–Servidor**
   - **Responsable:** Angela Baires (`20241900129`)
@@ -215,9 +215,80 @@ flowchart TD
     - Auditoría de seguridad: CORS por entorno, validación DTO, rate limiting activo, protección de `isTemplate`, cero secretos expuestos y mensajes de error limpios.
   - **Criterios de aceptación (DoD):** Suite de pruebas de `apps/api` pasa al 100 % y lista de verificación de seguridad completada.
 
-- [ ] **Subfase 4.3 — Despliegue Gratuito de Base de Datos (Neon PostgreSQL 17) y Backend (Render Free)**
+---
+
+### FASE 5: Reconstrucción SaaS del Frontend (`apps/web`) y Ajustes Puntuales de Experiencia (Local)
+*Meta: Reemplazar por completo el frontend previo (`1.3`, `2.4`, `3.1`, `3.3`, `3.4`) por un producto SaaS educativo original en español natural (cero jerga técnica/de infraestructura), construido con `/impeccable` en el mundo visual **Autómata de Papel con Manivela** (`kinetic-sculpture-automata-crank-paper-menagerie`, `seed:ad34c67acfbb7f9d`), con revisión visual local en cada subfase.*
+
+- [x] **Subfase 5.0 — Ajustes Puntuales de Experiencia en `apps/api`**
   - **Responsable:** Eduardo Valenzuela (`20231001440`)
-  - **Depende de:** `4.1`, `4.2`
+  - **Depende de:** `4.2`
+  - **Alcance / Carpeta principal:** `apps/api/src/{auth,exercises}/*`, `contexto-general.md`.
+  - **Entregables:**
+    - Transferencia automática de `exercise_attempts` e `ai_interactions` de invitado (`sessionKey` vía body o header `x-session-key`) al `userId` en `POST /api/auth/register` y `POST /api/auth/login` (retornando `migratedAttempts`).
+    - Ocultar `grammar.type` (`null`) en respuestas de ejercicios `CLASSIFICATION` (`GET /api/exercises`, `GET /api/exercises/:id`, `POST /api/exercises/generate`) para no filtrar la respuesta antes de evaluar.
+    - Habilitar `OptionalJwtAuthGuard` en `GET /api/exercises` para incluir ejercicios sobre gramáticas privadas propias del usuario autenticado.
+    - Pruebas de regresión en Jest/Supertest.
+  - **Criterios de aceptación (DoD):** `npm run typecheck`, `npm run test` y `npm run build` pasan al 100 % en `formal-engine` y `api` sin romper contratos existentes.
+
+- [x] **Subfase 5.1 — Limpieza de `apps/web`, Nuevo Scaffold, Sistema Visual (`DESIGN.md`) y Portada Interactiva `/` (`comp-first`)**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.0`
+  - **Alcance / Carpeta principal:** `apps/web/*` (conservando `PRODUCT.md`, `.impeccable/` y `.env.example`), `apps/web/DESIGN.md`, `apps/web/.impeccable/design.json`.
+  - **Entregables:**
+    - Eliminar el `apps/web` anterior y crear scaffold limpio (React + Vite + Tailwind CSS v4 + TypeScript strict + React Router + `@grammalab/formal-engine`).
+    - Ronda `comp-first` de 3 composiciones para `/` (`challenger-menagerie.png` como Opción 1 + 2 variaciones) con aprobación explícita de Eduardo antes de escribir código, más generación de láminas/texturas de papel/kraft (`comp-spec` + `plates`).
+    - Shell de navegación limpio sin jerga técnica ni indicador de servidor, modal de autenticación (modo invitado fluido + migración de progreso al crear cuenta/iniciar sesión) y portada interactiva `/` con demostración viva $L_1$ (AFD) vs. $L_2$ (pila en fuelle PDA) accionable por manivela/pasos.
+    - Revisión con `impeccable first-viewport` + `impeccable-finish-reviewer` y generación de `DESIGN.md` + `.impeccable/design.json`.
+  - **Criterios de aceptación (DoD):** Portada verificada visualmente en escritorio y móvil con aprobación local, cero jerga técnica, `DESIGN.md` generado y `typecheck`/`build` verdes.
+
+- [x] **Subfase 5.2 — Comparativa Didáctica ($L_1$ vs. $L_2$) y Biblioteca + Constructor de Gramáticas (`/comparativa`, `/constructor`)**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.1`
+  - **Alcance / Carpeta principal:** `apps/web/src/features/{comparison,grammars}/*`.
+  - **Entregables:**
+    - Diseño `code-first` en modo *Operate* heredando `DESIGN.md` (hojas limpias de papel pulpa, alto contraste en proyector, estructura original sin copiar el frontend previo).
+    - `/comparativa`: laboratorio lado a lado $L_1$ (AFD memoria finita) vs. $L_2$ (PDA pila LIFO) con ejecución sincronizada/individual, ejemplos rápidos y enlace directo al simulador.
+    - `/constructor`: biblioteca limpia (6 plantillas oficiales + gramáticas propias con filtros Tipo 3 / Tipo 2 y búsqueda) + constructor dual $G = (V, \Sigma, P, S)$ (formulario guiado y editor textual rápido con `ε`), validación/clasificación instantánea, persistencia CRUD en PostgreSQL e importar/exportar JSON.
+  - **Criterios de aceptación (DoD):** Capturas `impeccable shot` revisadas en local (escritorio + móvil) y flujo CRUD + validación verificado contra la API local.
+
+- [x] **Subfase 5.3 — Simulador Paso a Paso Dual (AFD, PDA, CYK) y Diagnóstico Formal (`/simulador`)**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.2`
+  - **Alcance / Carpeta principal:** `apps/web/src/features/{simulator,diagnostics}/*`.
+  - **Entregables:**
+    - Grafo interactivo **AFD** (`@xyflow/react`) estilizado dentro del sistema visual, visualizador **PDA** con cinta móvil + unidad de control + pila vertical plegable animada (`push`/`pop`), y vista **CYK** con árbol interactivo y tabla triangular colapsable.
+    - Controles unificados de reproducción sincronizados con tabla de configuraciones instantáneas.
+    - Panel de diagnóstico exacto (índice/carácter del fallo, estado o pila residual, contraejemplo y botón *"Probar cadena corregida"* en 1 clic).
+  - **Criterios de aceptación (DoD):** Capturas `impeccable shot` verificadas en `aab`/`aba` ($L_1$), `(())`/`(()` ($L_2$) y árbol CYK sin congelar la UI.
+
+- [x] **Subfase 5.4 — Ejercicios Interactivos, Progreso y Tutor Pedagógico (`/ejercicios`)**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.3`
+  - **Alcance / Carpeta principal:** `apps/web/src/features/{exercises,assistant}/*`.
+  - **Entregables:**
+    - Flujo de práctica enfocado para las 3 modalidades (`Pertenencia`, `Clasificación`, `Corrección`), filtros por modalidad/dificultad, generador dinámico, resumen sobrio de precisión/racha e historial (sincronizado entre invitado y cuenta).
+    - Panel del **Tutor Pedagógico**: pistas socráticas progresivas (Nivel 1–3), *"Explicar mi error"* con diagnóstico real y chat contextual acotado (máx. 6 turnos), 100 % en español natural sin exponer proveedores ni códigos internos.
+    - Pruebas unitarias en Vitest cubriendo servicios y flujos críticos del nuevo frontend.
+  - **Criterios de aceptación (DoD):** Flujo completo fallo → diagnóstico → pista → corrección verificado con capturas `impeccable shot` y pruebas Vitest pasando.
+
+- [x] **Subfase 5.5 — Auditoría Integral UX, Accesibilidad y Consistencia Local**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.4`
+  - **Alcance / Carpeta principal:** `apps/web/**`.
+  - **Entregables:**
+    - Pasada completa de `/impeccable critique`, `audit` y `polish` sobre las 5 rutas en escritorio y móvil (teclado, contraste de proyector, estados vacíos/carga/error, auditoría cero jerga técnica).
+    - Verificación E2E local del caso canónico ($L_1$ vs. $L_2$, constructor, simulador, ejercicios, tutor y migración invitado → cuenta).
+  - **Criterios de aceptación (DoD):** `npm run typecheck`, `npm run test` y `npm run build` verdes en los 3 workspaces y aprobación visual final antes de desplegar.
+
+---
+
+### FASE 6: Despliegue Gratuito en Producción y Documentación Final *(Pospuesta hasta cerrar Fase 5 en local)*
+*Meta: Dejar GrammaLab desplegado en producción 100 % gratis y documentado una vez validado localmente el nuevo frontend.*
+
+- [/] **Subfase 6.1 (ex 4.3) — Despliegue Gratuito de Base de Datos (Neon PostgreSQL 17) y Backend (Render Free)**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `5.5`
   - **Alcance / Carpeta principal:** Configuración de despliegue en Neon y Render + scripts de build producción en `package.json` / `apps/api`.
   - **Entregables:**
     - Crear proyecto gratuito en **Neon (PostgreSQL 17)**, aplicar migraciones (`prisma migrate deploy`) y ejecutar `seed.ts` oficial.
@@ -225,13 +296,13 @@ flowchart TD
     - Verificar `GET /api/health`, evaluación de ejercicios y respuesta del asistente IA en la URL pública de producción.
   - **Criterios de aceptación (DoD):** API y PostgreSQL 17 activos en producción con costo 0 USD, migraciones y plantillas aplicadas y endpoints públicos respondiendo correctamente.
 
-- [ ] **Subfase 4.4 — Despliegue Gratuito del Frontend (Vercel / Cloudflare Pages), Pulido UX y `README.md`**
-  - **Responsable:** Jenifer Padilla (`20241900042`)
-  - **Depende de:** `4.3`
-  - **Alcance / Carpeta principal:** Configuración SPA (`vercel.json` o `_redirects`), pulido en `apps/web`, `README.md` raíz.
+- [/] **Subfase 6.2 (ex 4.4) — Despliegue Gratuito del Frontend (Vercel / Cloudflare Pages) y `README.md`**
+  - **Responsable:** Eduardo Valenzuela (`20231001440`)
+  - **Depende de:** `6.1`
+  - **Alcance / Carpeta principal:** Configuración SPA (`vercel.json` o `_redirects`), `README.md` raíz.
   - **Entregables:**
     - Desplegar `apps/web` en **Vercel (Hobby)** o **Cloudflare Pages (Free)** apuntando a la URL de Render (`VITE_API_URL`), verificando CORS y recarga directa de rutas SPA.
-    - Pulido UX final: responsividad móvil/escritorio, accesibilidad básica, indicador amigable durante *cold start* de Render y verificación end-to-end del caso canónico ($L_1$ vs. $L_2$ + ejercicio + diagnóstico + Tutor IA).
+    - Verificación end-to-end en producción del caso canónico ($L_1$ vs. $L_2$ + ejercicio + diagnóstico + Tutor IA) y manejo amable de arranque en frío.
     - Redactar `README.md` con guía clara de ejecución local (tanto con **Docker PostgreSQL 17** como con **PostgreSQL 17 instalado localmente**), variables de entorno y enlaces de producción.
   - **Criterios de aceptación (DoD):** Sistema completo accesible en URL pública gratuita, probado de punta a punta y documentado para cualquier evaluador o integrante.
 
@@ -259,3 +330,10 @@ flowchart TD
 | 2026-12-03 | Eduardo Valenzuela | `3.4` | `[x]` | Módulo de ejercicios interactivos (`apps/web/src/features/exercises/{exerciseService.ts,ProgressSummaryBar.tsx,ExerciseRunner.tsx,ExercisesWorkspace.tsx}`) y panel del Tutor Pedagógico IA (`apps/web/src/features/assistant/{assistantService.ts,TutorAssistantPanel.tsx}`) conectados en `/ejercicios` de `App.tsx`. Envío consistente de `sessionKey` para modo invitado en `api/client.ts` (`x-session-key` automático + `getOrCreateSessionKey` reutilizado por `SessionContext.tsx`) y en body/query de los servicios. Soporta las 3 modalidades (`MEMBERSHIP` individual y selección múltiple, `CLASSIFICATION` sin revelar tipo antes de evaluar y con justificación estructural, `CORRECTION` determinista), filtros por modalidad/dificultad, generador dinámico (`POST /api/exercises/generate`), retroalimentación determinista integrando `DiagnosticPanel` + acceso directo a `/simulador`, y tablero de progreso/racha (`GET /api/exercises/progress`) con respaldo local en `localStorage` para invitados. Tutor IA conectado exclusivamente a `/api/assistant/{hint,explain,chat}` (cero llamadas directas a Gemini/Groq), con Pistas Nivel 1/2/3, "Explicar mi error" con diagnóstico real, chat contextual acotado a máx. 6 mensajes, badge discreto en modo respaldo (`GROQ` / `FALLBACK_DETERMINISTIC`) y manejo amigable de HTTP `429` y *cold start*. **Verificación:** `npm run typecheck`, `npm run build` y `npm run test` pasando en los 3 workspaces (120/120 `formal-engine`, 21/21 `api`, 18/18 `web` incl. 8 pruebas nuevas en `exerciseService.test.ts` y `assistantService.test.ts`). **Notas de handoff para Fase 4:** toda la Fase 3 queda completa e integrada en `desarrollo` y `main`; listo para QA integral del motor (`4.1`), endurecimiento/seguridad API (`4.2`, incl. aplicar `ThrottlerGuard` en `/api/auth/*` y suite `auth.spec.ts`) y despliegue gratuito (`4.3` Neon/Render + `4.4` Vercel/README). |
 | 2026-12-03 | Eduardo Valenzuela (asumiendo 4.1) | `4.1` | `[x]` | Batería integral de QA en `packages/formal-engine/tests/{edge-cases.test.ts,consistency.test.ts}` (20 pruebas nuevas): equivalencia exhaustiva regular lineal derecha vs. izquierda y rechazo de mezclas, $\varepsilon$-producciones y ciclos $\varepsilon$, símbolos inalcanzables/improductivos y lenguaje vacío, recursión izquierda y ambigüedad en GLC/CYK (expresiones, paréntesis, palíndromos, $a^n b^n$), cadena vacía (`""`, `ε`, `λ`, `lambda`, `''`, `[]`), PDA con `STACK_UNDERFLOW`/`STACK_NOT_EMPTY`/`NO_TRANSITION`, contraejemplos, correcciones mínimas, tope `MAX_STEPS` ante bucles $\varepsilon$ y verificación de consistencia cliente–servidor sobre catálogo compartido de las 6 plantillas oficiales de `seed.ts` + aislamiento sin dependencias externas. **Correcciones puntuales en motor:** inclusión de no terminales solo-RHS en `cnf.ts`, clasificación sin falso aviso de mezcla en `validator.ts`, recorte de espacios externos cuando `' ' ∉ Σ` en `common/input.ts` y migración de `vitest.config.ts` a `vitest.config.mjs` (0 warnings). **Verificación:** `npm run build`, `npm run typecheck` y `npm run test` pasando en los 3 workspaces (140/140 `formal-engine`, 21/21 `api`, 18/18 `web`). |
 | 2026-12-03 | Eduardo Valenzuela (asumiendo 4.2) | `4.2` | `[x]` | Endurecimiento de seguridad en `apps/api/src/**`: `@UseGuards(ThrottlerGuard)` (`@Throttle` 10 req/min) en `POST /api/auth/{register,login}`; DTO `LoginDto` acotado, proyección explícita sin `passwordHash` en `auth.service.ts` y validación `JWT_SECRET` obligatorio en producción en `auth.module.ts`; normalización y bloqueo estricto de comodines CORS en `cors.util.ts` + `app.disable('x-powered-by')` en `main.ts`; sanitización de `PrismaClientKnownRequestError` (`P2002`, `P2025`, `P2003`, `P2023`, fallback `500`) y `PrismaClientValidationError` en `prisma-exception.filter.ts`; y protección de privacidad (`403`) sobre ejercicios/gramáticas privadas ajenas en `exercises.{controller,service}.ts` y `assistant.service.ts`. **Pruebas:** nuevas suites `auth.spec.ts` y `common/security.spec.ts`, más ampliación de `grammars.spec.ts`, `exercises.spec.ts` y `assistant.spec.ts` (conmutación `503`/`429`/timeout Gemini → Groq → `FALLBACK_DETERMINISTIC` y cero exposición de secretos). **Verificación:** auditoría de secretos limpia (cero `.env` trackeados y cero llamadas/claves IA en `apps/web` ni `formal-engine`), `npm run build`, `npm run typecheck` y `npm run test` pasando en los 3 workspaces (140/140 `formal-engine`, 32/32 `api`, 18/18 `web`). **Handoff para 4.3/4.4:** listo para despliegue gratuito en Neon + Render (`4.3`) y Vercel + pulido UX/`README.md` (`4.4`). |
+| 2026-12-04 | Eduardo Valenzuela | `5.0` | `[x]` | Reorganización de `plan.md` (nueva **Fase 5** para reconstrucción SaaS desde cero de `apps/web` bajo `/impeccable` en el mundo visual **Autómata de Papel con Manivela** y **Fase 6** para despliegue final) + 3 ajustes puntuales en `apps/api`: migración automática de `exercise_attempts` e `ai_interactions` de invitado (`sessionKey` vía body o header `x-session-key`) al registrarse o iniciar sesión (`migratedAttempts`), ocultamiento de `grammar.type` (`null`) en ejercicios `CLASSIFICATION` (`GET /api/exercises`, `GET /api/exercises/:id`, `POST /api/exercises/generate`) y `OptionalJwtAuthGuard` en `GET /api/exercises` para listar ejercicios sobre gramáticas privadas propias. **Verificación:** `formal-engine` 140/140, `api` 34/34 (2 pruebas nuevas de regresión), `typecheck` y `nest build` verdes. **Handoff para 5.1:** listo para eliminar `apps/web` previo, crear scaffold limpio y ejecutar ronda `comp-first` de portada (`/`). |
+| 2026-12-04 | Eduardo Valenzuela | `5.1` | `[x]` | Reconstrucción desde cero de `apps/web` en el mundo visual **Autómata de Papel con Manivela** (`kinetic-sculpture-automata-crank-paper-menagerie`, `seed:ad34c67acfbb7f9d`): eliminado todo el frontend previo, scaffold limpio (React + Vite + Tailwind v4 + TS strict + fuentes autohospedadas `Staatliches`/`Archivo`/`JetBrains Mono` + texturas `kraft-board.png` y `pulp-paper.png` con trazabilidad), `PRODUCT.md`, `DESIGN.md` y `.impeccable/design.json`. Implementados cliente HTTP + `SessionContext` con migración de progreso de invitado, `AppShell` con pestañas troqueladas sin jerga técnica ni pill de servidor, `AuthDialog`, y portada interactiva `/` con mecanismo vivo $L_1$ (AFD) + $L_2$ (pila acordeón 3D) accionado por manivela arrastrable, contraste editorial asimétrico, índice de las 6 plantillas oficiales y diagnóstico vivo de `(()`. **Verificación:** `impeccable first-viewport` (`1440px`/`390px`), `impeccable detect` (`0` hallazgos), `finish-reviewer` (`disposition: ship`, 7/7 resueltos), `typecheck` (3 workspaces), `web` Vitest (`2/2`) y `build` verdes + aprobación visual local de Eduardo. **Handoff para 5.2:** heredar `DESIGN.md` en modo *Operate* (hojas pulpa limpias, muescas troqueladas, sin tarjetas anidadas) para `/comparativa` y `/constructor`. |
+| 2026-12-04 | Eduardo Valenzuela | `5.2` | `[x]` | Implementadas las vistas en modo *Operate* sobre `DESIGN.md`: **`/comparativa`** (`ComparisonPage.tsx`) contrastando $L_1$ (AFD, memoria finita $O(1)$) frente a $L_2$ (PDA con pila acordeón 3D, $O(n)$) con modo sincronizado (manivela arrastrable + velocidades `0.7×/1×/1.8×`) e independiente, 5 escenarios rápidos, diagnóstico exacto con corrección en 1 clic y tabla comparativa interactiva sobre papel pulpa; y **`/constructor`** (`ConstructorPage.tsx`, `GrammarLibraryPanel.tsx`, `grammarService.ts`) con biblioteca filtrable (plantillas + propias), editor dual sincronizado (texto rápido con botones `->`/`|`/`ε` + formulario guiado $G=(V,\Sigma,P,S)$), clasificación instantánea de Chomsky, copia editable de plantillas, CRUD persistido en PostgreSQL (conectado a `useAuthModal` en `AppShell.tsx`), importar/exportar JSON y salto directo a `/simulador`. **Verificación:** `impeccable shot` (`1440px`/`390px` en ambas rutas), `impeccable detect` (`0` hallazgos), `typecheck` (3 workspaces), `web` Vitest (`5/5`) y `build` verdes + aprobación visual local de Eduardo. **Handoff para 5.3:** `/comparativa` y `/constructor` envían `{ grammarId, grammar, title, input, engine }` por query params y `location.state` hacia `/simulador`. |
+| 2026-12-04 | Eduardo Valenzuela | `5.3` | `[x]` | Implementado el simulador paso a paso dual en `/simulador` (`SimulatorPage.tsx`, `simulatorEngine.ts`, `DfaGraphCanvas.tsx`, `dfaLayout.ts`, `PdaStageView.tsx`, `CykStageView.tsx`) y el panel reutilizable de diagnóstico formal (`apps/web/src/features/diagnostics/DiagnosticSheet.tsx`) siguiendo `DESIGN.md`: grafo AFD con `@xyflow/react` y layout BFS sin cruces, visualizador PDA con cinta móvil y pila acordeón 3D animada, vista CYK con árbol de derivación interactivo y tabla triangular colapsable, manivela arrastrable sincronizada con tabla de configuraciones instantáneas, y diagnóstico exacto con corrección mínima en 1 clic. Incluye mejoras deterministas en `packages/formal-engine` (`generator/strings.ts`, `pda/construction.ts`, `pda/simulate.ts`) para gramáticas GLC con recursión izquierda profunda y ajustes de enlace en `ConstructorPage.tsx`/`grammarService.ts`. **Verificación:** `formal-engine` `140/140`, `api` `34/34`, `web` `10/10`, `typecheck` (3 workspaces), `vite build`, `impeccable detect` (`0` hallazgos) y QA visual local aprobado. **Handoff para 5.4:** `DiagnosticSheet.tsx` y el enlace profundo `/simulador` (`location.state` y query params) listos para reutilizarse en `/ejercicios`. |
+| 2026-12-04 | Eduardo Valenzuela | `5.4` | `[x]` | Implementado el módulo de ejercicios interactivos (`/ejercicios`: `ExercisesPage.tsx`, `exerciseService.ts`) y Tutor Pedagógico IA (`TutorDrawerPanel.tsx`, `assistantService.ts`) en modo *Operate* sobre `DESIGN.md`: 3 modalidades (`MEMBERSHIP` simple/múltiple, `CLASSIFICATION` con `grammar.type === null` sin revelar tipo antes de evaluar, `CORRECTION` reutilizando `DiagnosticSheet`), filtros por modalidad/dificultad, generador dinámico en línea, barra tabular de progreso/rachas e historial sincronizados (invitado/cuenta) con respaldo offline determinista; panel/gaveta del Tutor acotado al viewport (`100dvh` en móvil) con 3 pestañas (`Pistas` L1–L3, `Explicación` del ejercicio/error y `Chat` máx. 6 mensajes con compositor fijo), normalizador LaTeX → Unicode y renderizador Markdown limpio; y en `apps/api/src/assistant` cascada automática de modelos gratuitos Gemini vía `GEMINI_MODELS` (`gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-3.5-flash` → `gemma-4-26b-a4b-it` → Groq → fallback determinista) con limpieza de jerga en prompts. **Verificación:** `formal-engine` `140/140`, `api` `35/35`, `web` `21/21`, `typecheck` (3 workspaces), `vite build`, `impeccable detect` (`0` hallazgos) y QA en vivo sobre `localhost:5173` en escritorio y móvil aprobados. **Handoff para 5.5:** las 5 rutas de `apps/web` completas listas para auditoría integral UX/a11y/consistencia local. |
+| 2026-12-06 | Eduardo Valenzuela | `5.5` | `[x]` | Auditoría integral UX, accesibilidad y consistencia local sobre las 5 rutas (`/`, `/comparativa`, `/constructor`, `/simulador`, `/ejercicios`) en escritorio (`1440×900`) y móvil (`390×844`): unificados tokens de color/tipografía/`1px` en `DESIGN.md`, eliminados contenedores anidados y recortes móviles en `PaperPlateTab`/`PaperAutomatonStage`, reemplazado índice `#1..#9` de `/ejercicios` por selector compacto `Ejercicio X de N`, añadida guardia de cambios sin guardar (`isDirty`) en `/constructor`, soporte `"" → ε` en `/` con indicador de modelo activo, trampa/retorno de foco y atributos `id`/`name` en todos los campos, navegación por teclado en tablas de traza, refuerzo anti-jerga en `assistantService.ts` y *code-splitting* por ruta con `React.lazy`/`Suspense` (0 chunks > 500 kB). **Verificación:** `impeccable detect --json apps/web/src` (`[]`, 0 hallazgos), 10 capturas `impeccable shot` aprobadas, `formal-engine` `140/140`, `api` `35/35`, `web` `21/21`, `typecheck` y `build` verdes. **Handoff para Fase 6:** listo para configuración de despliegue gratuito (Neon + Render + Vercel/Cloudflare Pages). |
+| 2026-12-06 | Eduardo Valenzuela | `6.1`–`6.2` | `[/]` | Preparada toda la configuración de despliegue 0 USD en repositorio: scripts raíz de producción (`db:migrate:deploy`, `build:api:prod`, `build:web:prod`, `start:api:prod`), escucha `0.0.0.0` en `apps/api/src/main.ts`, Blueprint [`render.yaml`](render.yaml), [`.nvmrc`](.nvmrc) (Node 20), [`apps/web/public/_redirects`](apps/web/public/_redirects) y [`apps/web/public/_headers`](apps/web/public/_headers) para **Cloudflare Pages Free**, aumento de `timeoutMs` a `55_000` ms en `apps/web/src/api/client.ts` para *cold start* de Render Free (sin guía de despliegue en `README.md`, conservando solo ejecución local). **Verificación:** `typecheck`, `test` (`140/140`, `35/35`, `21/21`), `build:api:prod`, `build:web:prod` e `impeccable detect` (`[]`) verdes. **Pendiente para `[x]`:** provisión de cuentas externas en Neon, Render y Cloudflare Pages más verificación E2E sobre las URLs públicas en vivo. |

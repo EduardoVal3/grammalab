@@ -21,6 +21,12 @@ describe('AuthController & AuthService (Subfase 4.2)', () => {
       findUnique: jest.fn(),
       create: jest.fn(),
     },
+    exerciseAttempt: {
+      updateMany: jest.fn(),
+    },
+    aiInteraction: {
+      updateMany: jest.fn(),
+    },
   };
 
   async function buildAuthTestApp(): Promise<{
@@ -66,6 +72,8 @@ describe('AuthController & AuthService (Subfase 4.2)', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    prismaMock.exerciseAttempt.updateMany.mockResolvedValue({ count: 0 });
+    prismaMock.aiInteraction.updateMany.mockResolvedValue({ count: 0 });
   });
 
   it('POST /api/auth/register crea usuario con bcrypt, normaliza email y nunca expone passwordHash', async () => {
@@ -303,5 +311,63 @@ describe('AuthController & AuthService (Subfase 4.2)', () => {
     } finally {
       await registerApp.close();
     }
+  });
+
+  it('migra intentos e interacciones de invitado al registrarse o iniciar sesión (Subfase 5.0)', async () => {
+    prismaMock.user.findUnique.mockResolvedValueOnce(null);
+    prismaMock.user.create.mockResolvedValueOnce({
+      id: USER_ID,
+      name: 'Invitado Nuevo',
+      email: 'nuevo@ejemplo.edu',
+      createdAt: CREATED_AT,
+    });
+    prismaMock.exerciseAttempt.updateMany.mockResolvedValueOnce({ count: 3 });
+    prismaMock.aiInteraction.updateMany.mockResolvedValueOnce({ count: 2 });
+
+    const regRes = await request(app.getHttpServer())
+      .post('/api/auth/register')
+      .send({
+        name: 'Invitado Nuevo',
+        email: 'nuevo@ejemplo.edu',
+        password: 'ClaveSegura123',
+        sessionKey: 'guest-key-register',
+      })
+      .expect(201);
+
+    expect(regRes.body.migratedAttempts).toBe(3);
+    expect(prismaMock.exerciseAttempt.updateMany).toHaveBeenCalledWith({
+      where: { sessionKey: 'guest-key-register', userId: null },
+      data: { userId: USER_ID, sessionKey: null },
+    });
+    expect(prismaMock.aiInteraction.updateMany).toHaveBeenCalledWith({
+      where: { sessionKey: 'guest-key-register', userId: null },
+      data: { userId: USER_ID, sessionKey: null },
+    });
+
+    const hash = await bcrypt.hash('ClaveSegura123', 4);
+    prismaMock.user.findUnique.mockResolvedValueOnce({
+      id: USER_ID,
+      name: 'Invitado Nuevo',
+      email: 'nuevo@ejemplo.edu',
+      passwordHash: hash,
+      createdAt: CREATED_AT,
+    });
+    prismaMock.exerciseAttempt.updateMany.mockResolvedValueOnce({ count: 1 });
+    prismaMock.aiInteraction.updateMany.mockResolvedValueOnce({ count: 0 });
+
+    const loginRes = await request(app.getHttpServer())
+      .post('/api/auth/login')
+      .set('x-session-key', 'guest-key-header')
+      .send({
+        email: 'nuevo@ejemplo.edu',
+        password: 'ClaveSegura123',
+      })
+      .expect(200);
+
+    expect(loginRes.body.migratedAttempts).toBe(1);
+    expect(prismaMock.exerciseAttempt.updateMany).toHaveBeenLastCalledWith({
+      where: { sessionKey: 'guest-key-header', userId: null },
+      data: { userId: USER_ID, sessionKey: null },
+    });
   });
 });

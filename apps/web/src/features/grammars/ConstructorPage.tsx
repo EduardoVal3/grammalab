@@ -35,6 +35,7 @@ import GrammarLibraryPanel, {
 } from './GrammarLibraryPanel';
 import {
   OFFICIAL_GRAMMAR_RECORDS,
+  MAX_IMPORTED_GRAMMAR_BYTES,
   createGrammar,
   deleteGrammar,
   fetchGrammars,
@@ -512,6 +513,13 @@ export default function ConstructorPage() {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
+    if (file.size > MAX_IMPORTED_GRAMMAR_BYTES) {
+      setFeedback({
+        tone: 'error',
+        text: 'El archivo seleccionado supera el límite permitido (256 KB).',
+      });
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = () => {

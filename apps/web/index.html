@@ -3,14 +3,141 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#c3af91" />
+
+    <title>GrammaLab — Laboratorio interactivo de gramáticas y autómatas</title>
     <meta
       name="description"
-      content="GrammaLab — Laboratorio interactivo de gramáticas formales y autómatas."
+      content="Construye gramáticas formales, clasifícalas en la jerarquía de Chomsky, simula paso a paso AFD, PDA y CYK, diagnostica rechazos y practica con un tutor pedagógico."
     />
-    <title>GrammaLab — Laboratorio de Gramáticas y Autómatas</title>
+    <meta
+      name="keywords"
+      content="gramáticas formales, jerarquía de Chomsky, autómata finito determinista, AFD, autómata de pila, PDA, algoritmo CYK, teoría de autómatas, lenguajes formales, simulador educativo"
+    />
+    <meta name="author" content="GrammaLab" />
+    <meta name="application-name" content="GrammaLab" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+
+    <link rel="canonical" href="https://grammalab.pages.dev/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GrammaLab" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://grammalab.pages.dev/" />
+    <meta property="og:title" content="GrammaLab — Laboratorio interactivo de gramáticas y autómatas" />
+    <meta
+      property="og:description"
+      content="Construye gramáticas formales, clasifícalas en la jerarquía de Chomsky, simula paso a paso AFD, PDA y CYK, diagnostica rechazos y practica con un tutor pedagógico."
+    />
+    <meta property="og:image" content="https://grammalab.pages.dev/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="GrammaLab — Laboratorio interactivo de gramáticas formales y autómatas con AFD, PDA, CYK y Tutor Pedagógico"
+    />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GrammaLab — Laboratorio interactivo de gramáticas y autómatas" />
+    <meta
+      name="twitter:description"
+      content="Construye gramáticas formales, clasifícalas en la jerarquía de Chomsky, simula paso a paso AFD, PDA y CYK, diagnostica rechazos y practica con un tutor pedagógico."
+    />
+    <meta name="twitter:image" content="https://grammalab.pages.dev/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="GrammaLab — Laboratorio interactivo de gramáticas formales y autómatas"
+    />
+
+    <!-- Rendimiento y tipografía local -->
+    <link rel="preconnect" href="https://grammalab-api.onrender.com" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/staatliches-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/archivo-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Datos estructurados -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://grammalab.pages.dev/#website",
+            "url": "https://grammalab.pages.dev/",
+            "name": "GrammaLab",
+            "description": "Laboratorio interactivo de gramáticas formales, jerarquía de Chomsky y simulación de autómatas.",
+            "inLanguage": "es"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://grammalab.pages.dev/#app",
+            "name": "GrammaLab",
+            "url": "https://grammalab.pages.dev/",
+            "image": "https://grammalab.pages.dev/og-image.png",
+            "applicationCategory": "EducationalApplication",
+            "operatingSystem": "Web",
+            "inLanguage": "es",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "featureList": [
+              "Comparativa interactiva entre lenguaje regular y lenguaje libre de contexto",
+              "Constructor de gramáticas formales con validación y clasificación en la jerarquía de Chomsky",
+              "Simulador paso a paso de AFD, PDA y tabla de análisis CYK",
+              "Diagnóstico preciso de cadenas rechazadas con sugerencia mínima de corrección",
+              "Ejercicios interactivos y tutor pedagógico progresivo"
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>GrammaLab — Laboratorio interactivo de gramáticas y autómatas</h1>
+        <p>
+          Activa JavaScript en tu navegador para explorar las gramáticas formales, comparar un
+          autómata finito frente a un autómata de pila, construir producciones y practicar con el
+          tutor pedagógico.
+        </p>
+        <nav aria-label="Secciones principales">
+          <ul>
+            <li><a href="/">Inicio</a></li>
+            <li><a href="/comparativa">Comparativa AFD frente a PDA</a></li>
+            <li><a href="/constructor">Constructor de gramáticas</a></li>
+            <li><a href="/simulador">Simulador paso a paso</a></li>
+            <li><a href="/ejercicios">Ejercicios y tutor pedagógico</a></li>
+          </ul>
+        </nav>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

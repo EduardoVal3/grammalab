@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AssistantModule } from './assistant/assistant.module';
 import { AuthModule } from './auth/auth.module';
 import { ExercisesModule } from './exercises/exercises.module';
@@ -17,7 +18,7 @@ import { PrismaModule } from './prisma/prisma.module';
     ThrottlerModule.forRoot([
       {
         ttl: 60_000,
-        limit: 20,
+        limit: 120,
       },
     ]),
     PrismaModule,
@@ -26,6 +27,12 @@ import { PrismaModule } from './prisma/prisma.module';
     GrammarsModule,
     ExercisesModule,
     AssistantModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
   ],
 })
 export class AppModule {}
